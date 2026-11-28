@@ -57,6 +57,7 @@ namespace ClipX2.UI.Panels
                 Cursor = Cursors.Hand,
             };
             close.FlatAppearance.BorderSize = 0;
+            SvgIcons.MakeCloseButton(close, 16);
             close.Click += (s, e) => Hide();
             header.Controls.Add(_title);
             header.Controls.Add(close);

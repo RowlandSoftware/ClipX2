@@ -70,13 +70,13 @@ namespace ClipX2
             if (tag.StartsWith(PowerButtonTagPrefix, StringComparison.Ordinal)) { RunPowerButton(tag.Substring(PowerButtonTagPrefix.Length)); return; } // Repeat of a PowerButton
             switch (tag) // the app's own actions (from "What do you want to do?" or a PowerButton)
             {
-                case "clipxOPT": UsageStatistics.Record(tag); ShowOptions(OptionsPage.Display); return;
-                case "clipxFIN": UsageStatistics.Record(tag); Done(); return;
+                case "clpOPT": UsageStatistics.Record(tag); ShowOptions(OptionsPage.Display); return;
+                case "clpFIN": UsageStatistics.Record(tag); Done(); return;
                 case "clipxMOD": UsageStatistics.Record(tag); toolStripLabelRtfMode_Click(this, EventArgs.Empty); return;
                 case "clipxQSR": UsageStatistics.Record(tag); _quickSearch.Activate(); return;
                 case "clpAbout": using (var about = new AboutDialog()) about.ShowDialog(this); return; // About ClipX
             }
-            if (tag == "clipxREF") // Refresh: the clipboard again (as at startup)
+            if (tag == "clpREF") // Refresh: the clipboard again (as at startup)
             {
                 UsageStatistics.Record(tag);
                 _quickSearch.Deactivate();

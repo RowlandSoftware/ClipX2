@@ -354,13 +354,13 @@
             // 
             toolStripButtonStCLR.AccessibleName = "Clear formatting";
             toolStripButtonStCLR.AutoSize = false;
-            toolStripButtonStCLR.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            toolStripButtonStCLR.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButtonStCLR.Font = new System.Drawing.Font("Segoe UI", 10F);
             toolStripButtonStCLR.Margin = new System.Windows.Forms.Padding(1);
             toolStripButtonStCLR.Name = "toolStripButtonStCLR";
             toolStripButtonStCLR.Size = new System.Drawing.Size(24, 24);
             toolStripButtonStCLR.Tag = "stCLR";
-            toolStripButtonStCLR.Text = "T̸";
+            toolStripButtonStCLR.Text = "Clear formatting";
             toolStripButtonStCLR.ToolTipText = "Clear formatting: fonts, sizes, colours and styles back to plain, in the selection or the whole text; lists and indents stay (Ctrl+M: with nothing selected, just what you type next; rich text)";
             // 
             // toolStripSplitButtonStCOL
@@ -432,26 +432,26 @@
             // 
             toolStripButtonStIIN.AccessibleName = "Increase indent";
             toolStripButtonStIIN.AutoSize = false;
-            toolStripButtonStIIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            toolStripButtonStIIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButtonStIIN.Font = new System.Drawing.Font("Segoe UI Symbol", 10F);
             toolStripButtonStIIN.Margin = new System.Windows.Forms.Padding(1);
             toolStripButtonStIIN.Name = "toolStripButtonStIIN";
             toolStripButtonStIIN.Size = new System.Drawing.Size(24, 24);
             toolStripButtonStIIN.Tag = "stIIN";
-            toolStripButtonStIIN.Text = "⇥";
+            toolStripButtonStIIN.Text = "Increase indent";
             toolStripButtonStIIN.ToolTipText = "Increase indent: rich text, the paragraphs' indent; plain text, one level of indentation typed in";
             // 
             // toolStripButtonStDIN
             // 
             toolStripButtonStDIN.AccessibleName = "Decrease indent";
             toolStripButtonStDIN.AutoSize = false;
-            toolStripButtonStDIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            toolStripButtonStDIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButtonStDIN.Font = new System.Drawing.Font("Segoe UI Symbol", 10F);
             toolStripButtonStDIN.Margin = new System.Windows.Forms.Padding(1);
             toolStripButtonStDIN.Name = "toolStripButtonStDIN";
             toolStripButtonStDIN.Size = new System.Drawing.Size(24, 24);
             toolStripButtonStDIN.Tag = "stDIN";
-            toolStripButtonStDIN.Text = "⇤";
+            toolStripButtonStDIN.Text = "Decrease indent";
             toolStripButtonStDIN.ToolTipText = "Decrease indent: rich text, the paragraphs' indent; plain text, one level of indentation taken off";
             // 
             // toolStripSplitButtonStHIL
@@ -981,7 +981,7 @@
             // 
             toolStripButtonLiIIN.AccessibleName = "Increase indent";
             toolStripButtonLiIIN.AutoSize = false;
-            toolStripButtonLiIIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            toolStripButtonLiIIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButtonLiIIN.Font = new System.Drawing.Font("Segoe UI Symbol", 18F);
             toolStripButtonLiIIN.Name = "toolStripButtonLiIIN";
             toolStripButtonLiIIN.Size = new System.Drawing.Size(40, 52);
@@ -993,7 +993,7 @@
             // 
             toolStripButtonLiDIN.AccessibleName = "Decrease indent";
             toolStripButtonLiDIN.AutoSize = false;
-            toolStripButtonLiDIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            toolStripButtonLiDIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButtonLiDIN.Font = new System.Drawing.Font("Segoe UI Symbol", 18F);
             toolStripButtonLiDIN.Name = "toolStripButtonLiDIN";
             toolStripButtonLiDIN.Size = new System.Drawing.Size(40, 52);
@@ -1347,7 +1347,7 @@
             toolStripButtonFinish.ImageTransparentColor = System.Drawing.Color.Magenta;
             toolStripButtonFinish.Name = "toolStripButtonFinish";
             toolStripButtonFinish.Size = new System.Drawing.Size(28, 29);
-            toolStripButtonFinish.Tag = "clipxFinish";
+            toolStripButtonFinish.Tag = "clpFIN";
             toolStripButtonFinish.Text = "Finish";
             toolStripButtonFinish.ToolTipText = "Copy to clipboard and exit";
             // 
@@ -1359,6 +1359,7 @@
             toolStripButtonRedo.Enabled = false;
             toolStripButtonRedo.Font = new System.Drawing.Font("Segoe UI Symbol", 14F);
             toolStripButtonRedo.Name = "toolStripButtonRedo";
+            toolStripButtonRedo.Tag = "clpRedo";
             toolStripButtonRedo.Size = new System.Drawing.Size(32, 29);
             toolStripButtonRedo.Text = "↷";
             toolStripButtonRedo.ToolTipText = "Redo (Ctrl+Y): what Undo took back";
@@ -1371,6 +1372,7 @@
             toolStripButtonUndo.Enabled = false;
             toolStripButtonUndo.Font = new System.Drawing.Font("Segoe UI Symbol", 14F);
             toolStripButtonUndo.Name = "toolStripButtonUndo";
+            toolStripButtonUndo.Tag = "clpUndo";
             toolStripButtonUndo.Size = new System.Drawing.Size(32, 29);
             toolStripButtonUndo.Text = "↶";
             toolStripButtonUndo.ToolTipText = "Undo (Ctrl+Z): typing and tools, one step at a time; a switch between plain and rich text too";
@@ -1383,7 +1385,7 @@
             toolStripButtonRefresh.Font = new System.Drawing.Font("Segoe UI Symbol", 14F);
             toolStripButtonRefresh.Name = "toolStripButtonRefresh";
             toolStripButtonRefresh.Size = new System.Drawing.Size(32, 29);
-            toolStripButtonRefresh.Tag = "clipxREF";
+            toolStripButtonRefresh.Tag = "clpREF";
             toolStripButtonRefresh.Text = "↻";
             toolStripButtonRefresh.ToolTipText = "Start again: the text from the clipboard again (Ctrl+Z gets back what you had)";
             // 
@@ -1459,10 +1461,10 @@
             toolStrip1.ImageScalingSize = new System.Drawing.Size(32, 32);
             toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripButtonOptions, toolStripButton2, toolStripButton1 });
             toolStrip1.LayoutStyle = System.Windows.Forms.ToolStripLayoutStyle.HorizontalStackWithOverflow;
-            toolStrip1.Location = new System.Drawing.Point(223, 4);
+            toolStrip1.Location = new System.Drawing.Point(216, 4);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Padding = new System.Windows.Forms.Padding(0, 0, 2, 0);
-            toolStrip1.Size = new System.Drawing.Size(121, 50);
+            toolStrip1.Size = new System.Drawing.Size(128, 50);
             toolStrip1.TabIndex = 0;
             toolStrip1.Text = "toolStrip2";
             // 
@@ -1474,7 +1476,7 @@
             toolStripButtonOptions.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             toolStripButtonOptions.Name = "toolStripButtonOptions";
             toolStripButtonOptions.Size = new System.Drawing.Size(52, 47);
-            toolStripButtonOptions.Tag = "clpSettings";
+            toolStripButtonOptions.Tag = "clpOPT";
             toolStripButtonOptions.Text = "Settings";
             toolStripButtonOptions.ToolTipText = "Set options (right-click: switch between proportional and fixed-width font)";
             // 
@@ -1486,19 +1488,21 @@
             toolStripButton2.Name = "toolStripButton2";
             toolStripButton2.Size = new System.Drawing.Size(36, 47);
             toolStripButton2.Tag = "clpAbout";
+            toolStripButton2.AccessibleName = "About ClipX";
             toolStripButton2.Text = "About ClipX";
+            toolStripButton2.ToolTipText = "About ClipX: the version, copyright and web site";
             // 
             // toolStripButton1
             // 
             toolStripButton1.AccessibleName = "Help";
-            toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButton1.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
             toolStripButton1.Image = (System.Drawing.Image)resources.GetObject("toolStripButton1.Image");
             toolStripButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
             toolStripButton1.Name = "toolStripButton1";
-            toolStripButton1.Size = new System.Drawing.Size(29, 47);
+            toolStripButton1.Size = new System.Drawing.Size(36, 47);
             toolStripButton1.Tag = "clpHelp";
-            toolStripButton1.Text = "?";
+            toolStripButton1.Text = "Help";
             toolStripButton1.ToolTipText = "Help and Documentation";
             // 
             // richTextBox1

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="84"
+   height="84"
+   viewBox="0 0 84 84"
+   shape-rendering="crispEdges"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="stCLR.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="2"
+     inkscape:cx="19"
+     inkscape:cy="31"
+     inkscape:window-width="1836"
+     inkscape:window-height="1058"
+     inkscape:window-x="77"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <defs
+     id="defs1" />
+  <g
+     id="g9"
+     transform="translate(-6.0028982,-10.426952)">
+    <g
+       fill="none"
+       stroke="#9aa3ad"
+       stroke-width="1.2"
+       stroke-linecap="round"
+       id="g2"
+       transform="translate(43.5,42.5)">
+      <path
+         d="m 2,42.5 q 5,-1.5 10.5,0"
+         id="path1" />
+      <path
+         d="m 4,45.5 q 5,-1.5 10,0"
+         id="path2" />
+    </g>
+    <g
+       fill="#c9ced4"
+       id="g4"
+       transform="translate(43.5,42.5)">
+      <path
+         id="circle2"
+         d="m 19.5,42.5 a 1,1 0 0 1 -1,1 1,1 0 0 1 -1,-1 1,1 0 0 1 1,-1 1,1 0 0 1 1,1 z" />
+      <path
+         id="circle3"
+         d="M 22.8,44 A 0.80000001,0.80000001 0 0 1 22,44.8 0.80000001,0.80000001 0 0 1 21.2,44 0.80000001,0.80000001 0 0 1 22,43.2 0.80000001,0.80000001 0 0 1 22.8,44 Z" />
+      <path
+         id="circle4"
+         d="M 17.7,45.5 A 0.69999999,0.69999999 0 0 1 17,46.2 0.69999999,0.69999999 0 0 1 16.3,45.5 0.69999999,0.69999999 0 0 1 17,44.8 0.69999999,0.69999999 0 0 1 17.7,45.5 Z" />
+    </g>
+    <path
+       d="m 64.392188,76.65078 h -7.846876 l -6.4125,-16.959376 h -25.65 L 18.449999,76.65078 H 10.560937 L 33.764062,16.153904 h 7.340625 z M 47.8125,53.321092 38.320312,27.544529 q -0.464062,-1.265625 -0.928125,-4.05 h -0.16875 q -0.421875,2.573437 -0.970312,4.05 l -9.407813,25.776563 z"
+       id="text1"
+       style="font-size:86.4px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';fill:#000080;stroke:#000000;stroke-width:0;stroke-opacity:0"
+       aria-label="A" />
+    <g
+       transform="rotate(-30,152.57274,-58.118257)"
+       stroke="#2b2b2b"
+       stroke-width="1"
+       stroke-linejoin="round"
+       id="g8">
+      <!-- Pink (soft) end: front and top -->
+      <path
+         d="M 0,6 H 12 V 16 H 0 Z"
+         fill="#ef8b8b"
+         id="path4" />
+      <path
+         d="M 0,6 4,2 h 12 l -4,4 z"
+         fill="#f7b5b5"
+         id="path5" />
+      <!-- Blue (hard) end: front, top and end -->
+      <path
+         d="M 12,6 H 30 V 16 H 12 Z"
+         fill="#3f7fcf"
+         id="path6" />
+      <path
+         d="M 12,6 16,2 H 34 L 30,6 Z"
+         fill="#74a6e3"
+         id="path7" />
+      <path
+         d="m 30,6 4,-4 v 10 l -4,4 z"
+         fill="#2c5e9e"
+         id="path8" />
+    </g>
+  </g>
+</svg>

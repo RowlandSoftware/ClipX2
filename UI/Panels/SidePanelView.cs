@@ -40,6 +40,7 @@ namespace ClipX2.UI.Panels
             _closeButton.FlatAppearance.MouseOverBackColor = SystemColors.ControlLight;
             _closeButton.FlatAppearance.MouseDownBackColor = SystemColors.ControlDark;
             _closeButton.Click += (s, e) => RequestClose();
+            SvgIcons.MakeCloseButton(_closeButton, CloseImageSize); // a white cross on red under the mouse, as Windows' own
             _toolTip.SetToolTip(_closeButton, "Close (Esc)");
             Controls.Add(_closeButton); // first, so it stays in front of the view's own layout
             PlaceCloseButton();

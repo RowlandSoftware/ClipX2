@@ -258,8 +258,8 @@ namespace ClipX2
 
         /// <summary>
         /// A tool's icon: as on its toolbar button, or, for a tool with no button (the PowerButton
-        /// Extras), the image resource named after its tag (icons\pbCLR.png, in Properties\Resources.resx);
-        /// null if neither.
+        /// Extras), the SVG named after its tag (icons\pbCLR.svg), else the image resource
+        /// (icons\pbCLR.png, in Properties\Resources.resx); null if none.
         /// </summary>
         private Image ToolIcon(string tag)
         {
@@ -269,7 +269,7 @@ namespace ClipX2
             if (string.IsNullOrEmpty(tag)) return null;
             if (!_resourceIcons.TryGetValue(tag, out Image icon))
             {
-                try { icon = Properties.Resources.ResourceManager.GetObject(tag) as Image; }
+                try { icon = SvgIcons.Get(tag, 48) ?? Properties.Resources.ResourceManager.GetObject(tag) as Image; }
                 catch (Exception) { icon = null; }
                 _resourceIcons[tag] = icon; // kept: the editor asks for each icon every time it paints
             }

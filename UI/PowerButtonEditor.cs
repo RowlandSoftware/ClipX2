@@ -386,7 +386,7 @@ namespace ClipX2.UI
         /// <summary>The tools a PowerButton can use (not the ones about ClipX itself, or that only show something).</summary>
         private bool InPalette(ToolInfo t) => t.Tag switch
         {
-            "clipxOPT" or "clipxQSR" or "clipxREF" or "clipxRPT" => false,
+            "clpOPT" or "clipxQSR" or "clpREF" or "clipxRPT" => false,
             "chSTAT" or "chGRA" or "ccCYC" => false,
             "pbPBT" => _all.Any(b => b.Id != _button.Id),
             "edSRC" => false, // one Find and Replace (its "When the PowerButton runs" includes Find the next one); edSRC tasks from ClipX 1 still run

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- ClipX2 tool icon: pbALL, Select all. 48 x 48; export to pbALL.png at 48 x 48 (Inkscape: File > Export, or
-     inkscape pbALL.svg --export-type=png --export-width=48 --export-filename=pbALL.png). -->
+<!-- ClipX2 tool icon: pbALL, Select all. 48 x 48; export to pbALL.png at 48 x 48 (Inkscape: File > Export). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
   <title>Select all</title>
   <rect x="3" y="4" width="42" height="40" rx="2" fill="#9ec5ff"/>

@@ -25,7 +25,7 @@ namespace ClipX2
             richTextBox1.TextSettled += (s, e) => UpdateWordCount();
             richTextBox1.SelectionSettled += (s, e) => ShowWordCount();
             toolStripButtonFinish.Click += (s, e) => Done();
-            toolStripButtonRefresh.Click += (s, e) => RunTool("clipxREF", ToolTrigger.Click); // start again from the clipboard
+            toolStripButtonRefresh.Click += (s, e) => RunTool("clpREF", ToolTrigger.Click); // start again from the clipboard
 
             // The side panel: tool views, or button descriptions on hover (in place of tooltips)
             // Status messages (as ClipX 1's labStatus) and descriptions while a panel is open go in
@@ -52,6 +52,7 @@ namespace ClipX2
             InitStyles();
             InitFind();   // "What do you want to do?"
             InitAppButtons();
+            InitIcons();        // toolbar icons from SVG (Form1.Icons.cs)
             InitPowerButtons(); // the column on the right (Form1.PowerButtons.cs)
             InitUndo();         // Undo and Redo, across plain / rich switches too (Form1.Undo.cs)
         }

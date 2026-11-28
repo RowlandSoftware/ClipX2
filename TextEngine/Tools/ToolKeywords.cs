@@ -87,10 +87,10 @@ namespace ClipX2.TextEngine.Tools
             ["stIIN"] = new[] { "indent", "increase indent", "move right", "tab", "list level down", "demote", "outdent", "unindent", "decrease indent", "move left", "shift tab", "list level up", "promote" },
 
             // ClipX itself
-            ["clipxREF"] = new[] { "start again", "reload", "refresh", "clipboard again", "undo everything", "reset", "paste again", "start over" },
+            ["clpREF"] = new[] { "start again", "reload", "refresh", "clipboard again", "undo everything", "reset", "paste again", "start over" },
             ["clipxRPT"] = new[] { "repeat", "again", "do it again", "last tool", "ctrl r" },
-            ["clipxOPT"] = new[] { "settings", "options", "preferences", "configure", "setup", "dictionaries", "languages", "fixed width font" },
-            ["clipxFIN"] = new[] { "done", "finish", "copy", "paste back", "exit", "close", "put on clipboard", "alt d" },
+            ["clpOPT"] = new[] { "settings", "options", "preferences", "configure", "setup", "dictionaries", "languages", "fixed width font" },
+            ["clpFIN"] = new[] { "done", "finish", "copy", "paste back", "exit", "close", "put on clipboard", "alt d" },
             ["clipxMOD"] = new[] { "plain text", "rich text", "formatted", "switch mode", "remove all formatting", "convert", "unformatted" },
             ["clipxQSR"] = new[] { "find", "search", "look for", "ctrl f", "where is", "highlight matches" },
         };

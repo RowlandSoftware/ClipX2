@@ -40,6 +40,7 @@
   <Compile Update="UI\Form1.Tools.cs"><SubType>Code</SubType></Compile>
   <Compile Update="UI\Form1.Find.cs"><SubType>Code</SubType></Compile>
   <Compile Update="UI\Form1.PowerButtons.cs"><SubType>Code</SubType></Compile>
+  <Compile Update="UI\Form1.Icons.cs"><SubType>Code</SubType></Compile>
   <Compile Update="UI\PowerButtonBar.cs"><SubType>Code</SubType></Compile>
 </ItemGroup>
 <ItemGroup>
@@ -49,29 +50,13 @@
   </EmbeddedResource>
 </ItemGroup>
 <ItemGroup>
+  <!-- Toolbar and other icons, drawn from SVG at the size needed (UI\SvgIcons.cs): built into the program as ClipX2.Icons.<name>.svg -->
+  <None Remove="icons\*.svg" />
+  <EmbeddedResource Include="icons\*.svg" LogicalName="ClipX2.Icons.%(Filename).svg" />
+</ItemGroup>
+<ItemGroup>
   <!-- Hunspell dictionaries (.aff/.dic) and the seed personal dictionary -->
   <None Update="Dictionaries\*.*">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\Capitals.svg">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\CapSentences.svg">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\InitialCaps.svg">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\lower.svg">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\rEveRse.svg">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\Sentence.svg">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-  <None Update="icons\Title.svg">
     <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
   </None>
 </ItemGroup>

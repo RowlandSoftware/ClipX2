@@ -112,9 +112,19 @@ namespace ClipX2.UI.Panels
                 foreach (ToolStripItem sub in dropDown.DropDownItems) AttachHoverHelp(sub);
         }
 
+        /// <summary>
+        /// A button's name for the description: its text, unless that is just the symbol it
+        /// shows (B, x², ↻, ab) or empty, when its accessible name (Bold, Superscript, Refresh, Highlight).
+        /// </summary>
+        private static string Title(ToolStripItem item)
+        {
+            bool symbol = item.Text != null && item.Text.Length <= 3; // B, x², ↻, ab: not a name
+            return (string.IsNullOrEmpty(item.Text) || symbol) && !string.IsNullOrEmpty(item.AccessibleName) ? item.AccessibleName : item.Text;
+        }
+
         private void ShowDescription(ToolStripItem item)
         {
-            string title = item == null ? null : (string.IsNullOrEmpty(item.Text) ? item.AccessibleName : item.Text);
+            string title = item == null ? null : Title(item);
             string text = item?.ToolTipText;
             if (_current == null)
                 _help.ShowDescription(title, text);

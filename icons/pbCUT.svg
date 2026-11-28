@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- ClipX2 tool icon: pbCUT, Cut to clipboard. 48 x 48; export to pbCUT.png at 48 x 48 (Inkscape: File > Export, or
-     inkscape pbCUT.svg --export-type=png --export-width=48 --export-filename=pbCUT.png). -->
+<!-- ClipX2 tool icon: pbCUT, Cut to clipboard. 48 x 48; export to pbCUT.png at 48 x 48 (Inkscape: File > Export). -->
 
 <svg
    width="48"
