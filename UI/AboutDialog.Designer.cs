@@ -14,6 +14,7 @@ namespace ClipX2.UI
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AboutDialog));
             labelRS = new System.Windows.Forms.Label();
             labelTitle = new System.Windows.Forms.Label();
             labelTagline = new System.Windows.Forms.Label();
@@ -22,7 +23,9 @@ namespace ClipX2.UI
             labelCopyright = new System.Windows.Forms.Label();
             linkWebsite = new System.Windows.Forms.LinkLabel();
             buttonOK = new System.Windows.Forms.Button();
+            pictureBox1 = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)pictureBox).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // labelRS
@@ -30,7 +33,7 @@ namespace ClipX2.UI
             labelRS.AutoSize = true;
             labelRS.Font = new System.Drawing.Font("Segoe UI Variable Display", 10.125F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
             labelRS.ForeColor = System.Drawing.Color.FromArgb(200, 32, 32);
-            labelRS.Location = new System.Drawing.Point(135, 18);
+            labelRS.Location = new System.Drawing.Point(123, 26);
             labelRS.Name = "labelRS";
             labelRS.Size = new System.Drawing.Size(26, 19);
             labelRS.TabIndex = 0;
@@ -38,11 +41,11 @@ namespace ClipX2.UI
             // 
             // labelTitle
             // 
-            labelTitle.Font = new System.Drawing.Font("Bell MT", 48F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+            labelTitle.Font = new System.Drawing.Font("Baskerville Nova Pro SemiBold", 47.9999924F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
             labelTitle.ForeColor = System.Drawing.Color.FromArgb(31, 56, 100);
-            labelTitle.Location = new System.Drawing.Point(12, 18);
+            labelTitle.Location = new System.Drawing.Point(12, 9);
             labelTitle.Name = "labelTitle";
-            labelTitle.Size = new System.Drawing.Size(496, 66);
+            labelTitle.Size = new System.Drawing.Size(496, 89);
             labelTitle.TabIndex = 1;
             labelTitle.Text = "ClipX 2";
             labelTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -51,7 +54,7 @@ namespace ClipX2.UI
             // 
             labelTagline.Font = new System.Drawing.Font("Rockwell Nova", 13F);
             labelTagline.ForeColor = System.Drawing.Color.FromArgb(70, 70, 70);
-            labelTagline.Location = new System.Drawing.Point(12, 84);
+            labelTagline.Location = new System.Drawing.Point(12, 98);
             labelTagline.Name = "labelTagline";
             labelTagline.Size = new System.Drawing.Size(496, 28);
             labelTagline.TabIndex = 2;
@@ -61,7 +64,7 @@ namespace ClipX2.UI
             // pictureBox
             // 
             pictureBox.Image = Properties.Resources.About;
-            pictureBox.Location = new System.Drawing.Point(20, 122);
+            pictureBox.Location = new System.Drawing.Point(28, 129);
             pictureBox.Name = "pictureBox";
             pictureBox.Size = new System.Drawing.Size(480, 320);
             pictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -108,6 +111,19 @@ namespace ClipX2.UI
             buttonOK.Text = "OK";
             buttonOK.UseVisualStyleBackColor = true;
             // 
+            // pictureBox1
+            // 
+            pictureBox1.Image = (System.Drawing.Image)resources.GetObject("pictureBox1.Image");
+            pictureBox1.InitialImage = (System.Drawing.Image)resources.GetObject("pictureBox1.InitialImage");
+            pictureBox1.Location = new System.Drawing.Point(28, 12);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new System.Drawing.Size(78, 78);
+            pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            pictureBox1.TabIndex = 8;
+            pictureBox1.TabStop = false;
+            pictureBox1.Cursor = System.Windows.Forms.Cursors.Hand;
+            pictureBox1.Click += pictureBox1_Click;
+            // 
             // AboutDialog
             // 
             AcceptButton = buttonOK;
@@ -116,6 +132,7 @@ namespace ClipX2.UI
             BackColor = System.Drawing.Color.White;
             CancelButton = buttonOK;
             ClientSize = new System.Drawing.Size(520, 574);
+            Controls.Add(pictureBox1);
             Controls.Add(labelRS);
             Controls.Add(labelTitle);
             Controls.Add(labelTagline);
@@ -134,6 +151,7 @@ namespace ClipX2.UI
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "About ClipX";
             ((System.ComponentModel.ISupportInitialize)pictureBox).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -148,5 +166,6 @@ namespace ClipX2.UI
         private System.Windows.Forms.Label labelCopyright;
         private System.Windows.Forms.LinkLabel linkWebsite;
         private System.Windows.Forms.Button buttonOK;
+        private System.Windows.Forms.PictureBox pictureBox1;
     }
 }

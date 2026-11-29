@@ -11,6 +11,19 @@ namespace ClipX2.UI
     /// </summary>
     internal static class WebLinks
     {
+        /// <summary>Where ClipX's help lives on the web.</summary>
+        public const string HelpSite = "https://rowlandsoftware.com/ClipX2/";
+
+        /// <summary>The Help button's page: the contents of the help.</summary>
+        public const string HelpIndex = HelpSite + "help_index.php";
+
+        /// <summary>The help page for a tool, by its tag (soSMA → help.php?id=soSMA).</summary>
+        public static string HelpFor(string tag) => HelpSite + "help.php?id=" + Uri.EscapeDataString(tag);
+
+        /// <summary>Opens the help for a tool, or the help's contents if <paramref name="tag"/> is empty.</summary>
+        public static bool OpenHelp(string tag, IWin32Window owner = null) =>
+            Open(string.IsNullOrEmpty(tag) ? HelpIndex : HelpFor(tag), owner);
+
         /// <summary>Opens <paramref name="url"/> in the default browser. False if it couldn't be.</summary>
         public static bool Open(string url, IWin32Window owner = null)
         {

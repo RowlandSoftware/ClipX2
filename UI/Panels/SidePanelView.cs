@@ -43,7 +43,47 @@ namespace ClipX2.UI.Panels
             SvgIcons.MakeCloseButton(_closeButton, CloseImageSize); // a white cross on red under the mouse, as Windows' own
             _toolTip.SetToolTip(_closeButton, "Close (Esc)");
             Controls.Add(_closeButton); // first, so it stays in front of the view's own layout
+
+            _helpButton = new Button
+            {
+                Name = "buttonHelpPage",
+                AccessibleName = "Help",
+                Size = new Size(CloseSize, CloseSize),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.Transparent,
+                ImageAlign = ContentAlignment.MiddleCenter,
+                TabStop = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Visible = false, // until the view has a help page (HelpTag)
+            };
+            _helpButton.FlatAppearance.BorderSize = 0;
+            _helpButton.FlatAppearance.MouseOverBackColor = SystemColors.ControlLight;
+            _helpButton.FlatAppearance.MouseDownBackColor = SystemColors.ControlDark;
+            if (SvgIcons.Has("clpHelp")) _helpButton.Image = SvgIcons.Get("clpHelp", CloseImageSize);
+            else { _helpButton.Text = "?"; _helpButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold); }
+            _helpButton.Click += (s, e) => WebLinks.OpenHelp(HelpTag, FindForm());
+            _toolTip.SetToolTip(_helpButton, "Help on this tool (opens in your web browser)");
+            Controls.Add(_helpButton);
             PlaceCloseButton();
+        }
+
+        private readonly Button _helpButton;
+        private string _helpTag;
+
+        /// <summary>
+        /// The tag of the tool that opened the view (soSMA, edREP…): its help button opens that
+        /// tool's page on the web (help.php?id=soSMA). The host sets it each time a tool shows the
+        /// view. Null (the default): no help button.
+        /// </summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string HelpTag
+        {
+            get => _helpTag;
+            set
+            {
+                _helpTag = value;
+                _helpButton.Visible = !string.IsNullOrEmpty(value) && !IsEditingOptions;
+            }
         }
 
         /// <summary>Raised when the view wants to close (the close button, Esc).</summary>
@@ -139,6 +179,7 @@ namespace ClipX2.UI.Panels
             IsEditingOptions = true;
             foreach (Control c in actions) c.Visible = false;
             _closeButton.Visible = false;
+            _helpButton.Visible = false;
         }
 
         /// <summary>Puts the focus on the close button (when the view's work is done: Enter or Space then closes it).</summary>
@@ -148,6 +189,7 @@ namespace ClipX2.UI.Panels
         {
             base.OnLoad(e);
             _closeButton.BringToFront();
+            _helpButton.BringToFront();
             PlaceCloseButton();
         }
 
@@ -157,8 +199,13 @@ namespace ClipX2.UI.Panels
             PlaceCloseButton();
         }
 
-        private void PlaceCloseButton() =>
+        /// <summary>The close cross at the top right, the help button just to its left.</summary>
+        private void PlaceCloseButton()
+        {
             _closeButton.Location = new Point(Math.Max(0, ClientSize.Width - CloseSize - CloseMargin), CloseMargin);
+            if (_helpButton != null)
+                _helpButton.Location = new Point(Math.Max(0, _closeButton.Left - CloseSize), CloseMargin);
+        }
 
         /// <summary>The Close resource (32×32), drawn smaller to sit level with a panel title.</summary>
         private static Image CloseImage()

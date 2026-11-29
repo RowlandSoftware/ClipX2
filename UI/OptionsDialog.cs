@@ -45,6 +45,15 @@ namespace ClipX2.UI
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public string CurrentLanguage { get; set; } = "en_GB";
 
+        /// <summary>The help page for a Settings page: help.php?id=optGEN and so on (the web site's helpoptGEN.html).</summary>
+        private string HelpTag(TabPage page) =>
+            page == tabGeneral ? "optGEN"
+            : page == tabDisplay ? "optDIS"
+            : page == tabSpelling ? "optSPE"
+            : page == tabPersonal ? "optPER"
+            : page == tabGrammar ? "optGRA"
+            : null; // the help's contents
+
         public OptionsDialog(OptionsPage page = OptionsPage.Display)
         {
             InitializeComponent();
@@ -59,6 +68,8 @@ namespace ClipX2.UI
 
             buttonOK.Click += (s, e) => { if (Apply()) { DialogResult = DialogResult.OK; Close(); } };
             buttonApply.Click += (s, e) => Apply();
+            buttonHelp.Click += (s, e) => WebLinks.OpenHelp(HelpTag(tabControl.SelectedTab), this);
+            HelpRequested += (s, e) => { WebLinks.OpenHelp(HelpTag(tabControl.SelectedTab), this); e.Handled = true; }; // F1: the same
             FormClosed += (s, e) => _work?.Cancel();
 
             // Personal dictionary: read when its page is first shown (CurrentLanguage is set by then)

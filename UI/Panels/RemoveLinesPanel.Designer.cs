@@ -96,7 +96,7 @@ namespace ClipX2.UI.Panels
             labelNote.MaximumSize = new System.Drawing.Size(233, 0);
             labelNote.Name = "labelNote";
             labelNote.TabIndex = 4;
-            labelNote.Text = "A blank line is empty or only white space. Blank lines that stay are emptied, and blank lines at the end of the text go.";
+            labelNote.Text = "Blank lines may hold spaces or tabs.";
             //
             // buttonApply
             //

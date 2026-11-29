@@ -75,6 +75,7 @@ namespace ClipX2
                 case "clipxMOD": UsageStatistics.Record(tag); toolStripLabelRtfMode_Click(this, EventArgs.Empty); return;
                 case "clipxQSR": UsageStatistics.Record(tag); _quickSearch.Activate(); return;
                 case "clpAbout": using (var about = new AboutDialog()) about.ShowDialog(this); return; // About ClipX
+                case "clpHelp": UsageStatistics.Record(tag); WebLinks.OpenHelp(null, this); return; // the help's contents, on the web
             }
             if (tag == "clpREF") // Refresh: the clipboard again (as at startup)
             {
@@ -88,6 +89,7 @@ namespace ClipX2
             _lastTool = tag;
             _quickSearch.Deactivate();     // Find all's highlights go
             CloseOtherOptions(tag, how);
+            ClipX2.UI.Panels.SidePanelView panelBefore = _panels.Current; // to see whether this tool opens one
             ShowStatus("");
 
             ClipXRichTextBox box = richTextBox1;
@@ -239,6 +241,11 @@ namespace ClipX2
                     ShowStatus($"'{ClipX2.TextEngine.Tools.ToolCatalogue.Find(tag)?.Name ?? tag}' isn't available yet");
                     break;
             }
+
+            // The panel this tool opened (or showed again) helps with this tool: its help button opens help.php?id=<tag>
+            ClipX2.UI.Panels.SidePanelView shown = _panels.Current;
+            if (shown != null && (shown != panelBefore || PanelFor(tag) == shown.GetType()))
+                shown.HelpTag = tag;
         }
 
         /// <summary>PowerButtons' Copy / Cut: the selection, as rich text in rich-text mode, else plain.</summary>
@@ -278,21 +285,24 @@ namespace ClipX2
             "soALP" => typeof(ClipX2.UI.Panels.AlphaSortPanel),
             "soNUM" => typeof(ClipX2.UI.Panels.NumberSortPanel),
             "soSMA" => typeof(ClipX2.UI.Panels.SmartSortPanel),
-            "chSPE" => typeof(ClipX2.UI.Panels.SpellingPanel),
+            "chSPE" or "chGRA" => typeof(ClipX2.UI.Panels.SpellingPanel),
             "chSTAT" => typeof(ClipX2.UI.Panels.StatisticsPanel),
             "edSRC" or "edREP" => typeof(ClipX2.UI.Panels.FindReplacePanel),
             _ => null,
         };
 
         /// <summary>
-        /// A tool is starting: an open options panel closes, unless it is this tool's own (clicked
-        /// again, or run at once with its last options), or this tool opens its own panel, which
-        /// replaces it. The spelling and Find and Replace panels aren't options panels: they stay.
+        /// A tool is starting: an open panel closes, unless it is this tool's own (clicked again,
+        /// or run at once with its last options), or this tool opens its own panel, which replaces
+        /// it. The spelling and Find and Replace panels close only when another tool's button is
+        /// clicked: a shortcut key (Ctrl+B while correcting), Repeat or a PowerButton leaves them open.
         /// </summary>
         private void CloseOtherOptions(string tag, ToolTrigger how)
         {
             ClipX2.UI.Panels.SidePanelView open = _panels.Current;
-            if (open == null || open is ClipX2.UI.Panels.SpellingPanel || open is ClipX2.UI.Panels.FindReplacePanel) return;
+            if (open == null) return;
+            bool clicked = how == ToolTrigger.Click || how == ToolTrigger.RightClick;
+            if (!clicked && (open is ClipX2.UI.Panels.SpellingPanel || open is ClipX2.UI.Panels.FindReplacePanel)) return;
             Type own = PanelFor(tag);
             if (own == open.GetType()) return;                       // the same tool again
             if (own != null && how == ToolTrigger.Click) return;     // its panel replaces this one

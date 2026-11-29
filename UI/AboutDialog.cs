@@ -15,7 +15,11 @@ namespace ClipX2.UI
     /// </summary>
     public partial class AboutDialog : Form
     {
-        private const string Website = "https://rowlandsoftware.com/";
+        /// <summary>The link under the version: ClipX2's page on the web site.</summary>
+        private const string Website = "https://rowlandsoftware.com/ClipX2/about.php";
+
+        /// <summary>The logo: Rowland Software's home page.</summary>
+        private const string HomePage = "https://rowlandsoftware.com/";
 
         public AboutDialog()
         {
@@ -28,7 +32,6 @@ namespace ClipX2.UI
 
             Version v = Assembly.GetExecutingAssembly().GetName().Version;
             labelVersion.Text = v == null ? "" : $"Version {v.Major}.{v.Minor}.{v.Build}";
-            linkWebsite.LinkClicked += (s, e) => { if (WebLinks.Open(Website, this)) linkWebsite.LinkVisited = true; };
             Load += (s, e) => PlaceRS();
         }
 
@@ -62,7 +65,9 @@ namespace ClipX2.UI
 
         private void linkWebsite_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-
+            if (WebLinks.Open(Website, this)) linkWebsite.LinkVisited = true;
         }
+
+        private void pictureBox1_Click(object sender, EventArgs e) => WebLinks.Open(HomePage, this);
     }
 }

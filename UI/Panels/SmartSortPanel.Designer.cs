@@ -143,7 +143,7 @@ namespace ClipX2.UI.Panels
             checkBoxComma.Name = "checkBoxComma";
             checkBoxComma.TabIndex = 5;
             checkBoxComma.Text = "Stop at a &comma";
-            toolTip.SetToolTip(checkBoxComma, "A comma ends the first part (inverted headings): Bath; Bath, Order of the; Bath bun. Unless text in brackets is ignored, an opening parenthesis does too, before the comma (Chicago). Off: commas ignored (NISO)");
+            toolTip.SetToolTip(checkBoxComma, "Inverted headings: Bath; Bath, Order of the; Bath bun");
             checkBoxComma.UseVisualStyleBackColor = true;
             //
             // checkBoxBrackets
@@ -153,7 +153,7 @@ namespace ClipX2.UI.Panels
             checkBoxBrackets.Name = "checkBoxBrackets";
             checkBoxBrackets.TabIndex = 6;
             checkBoxBrackets.Text = "&Ignore text in brackets";
-            toolTip.SetToolTip(checkBoxBrackets, "Text in ( ) or [ ] doesn't count, except to break a tie: high (light-headed) as high (Hart's). Off: its words count as any others (NISO)");
+            toolTip.SetToolTip(checkBoxBrackets, "high (light-headed) sorts as high");
             checkBoxBrackets.UseVisualStyleBackColor = true;
             //
             // checkBoxMc
@@ -183,7 +183,7 @@ namespace ClipX2.UI.Panels
             checkBoxInitialisms.Name = "checkBoxInitialisms";
             checkBoxInitialisms.TabIndex = 9;
             checkBoxInitialisms.Text = "Initi&alisms said as letters first";
-            toolTip.SetToolTip(checkBoxInitialisms, "BBC, A.B.C. sort as separate letters, before words starting with the same letter: BBC before Bach (Hart's). Ones said as words (NATO, NASA, UNESCO) sort as words. ClipX judges by whether the letters can be said as syllables");
+            toolTip.SetToolTip(checkBoxInitialisms, "BBC before Bach; NATO, NASA sort as words");
             checkBoxInitialisms.UseVisualStyleBackColor = true;
             //
             // labelNumbers
@@ -213,7 +213,7 @@ namespace ClipX2.UI.Panels
             checkBoxCase.Name = "checkBoxCase";
             checkBoxCase.TabIndex = 12;
             checkBoxCase.Text = "Case sensiti&ve";
-            toolTip.SetToolTip(checkBoxCase, "Capitals before small letters, as two alphabets: Zebra before apple. Off: case is equal (Apple before apple only when otherwise the same)");
+            toolTip.SetToolTip(checkBoxCase, "Capitals first, as two alphabets: Zebra before apple");
             checkBoxCase.UseVisualStyleBackColor = true;
             //
             // checkBoxDuplicates
@@ -223,7 +223,7 @@ namespace ClipX2.UI.Panels
             checkBoxDuplicates.Name = "checkBoxDuplicates";
             checkBoxDuplicates.TabIndex = 13;
             checkBoxDuplicates.Text = "Delete &duplicates";
-            toolTip.SetToolTip(checkBoxDuplicates, "A line the same as one already there goes (indents and runs of spaces aside; capitals count): the first stays");
+            toolTip.SetToolTip(checkBoxDuplicates, "Repeated lines go; the first stays");
             checkBoxDuplicates.UseVisualStyleBackColor = true;
             //
             // labelSampleTitle

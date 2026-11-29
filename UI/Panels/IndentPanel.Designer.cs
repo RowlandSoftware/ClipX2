@@ -164,7 +164,7 @@ namespace ClipX2.UI.Panels
             labelNote.MaximumSize = new System.Drawing.Size(233, 0);
             labelNote.Name = "labelNote";
             labelNote.TabIndex = 9;
-            labelNote.Text = "Works on the selected lines, or all the text. Blank lines aren't indented. Unindent takes one level off the lines that start with it.";
+            labelNote.Text = "Blank lines aren't indented.";
             //
             // buttonIndent
             //

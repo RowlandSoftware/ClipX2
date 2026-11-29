@@ -43,6 +43,7 @@ namespace ClipX2
             toolStripButtonOptions.MouseUp += OptionsButtonMouseUp;
             // About is on the small strip with Options and Help, which the tool buttons' wiring leaves out
             toolStripButton2.Click += (s, e) => RunTool("clpAbout", ToolTrigger.Click);
+            toolStripButton1.Click += (s, e) => RunTool("clpHelp", ToolTrigger.Click); // Help: the help's contents on the web
             ApplyDisplaySettings();
 
             _statusHint = statusHint;
@@ -305,6 +306,10 @@ namespace ClipX2
                     return true;
                 case Keys.Shift | Keys.F3 when _quickSearch.IsActive:
                     _quickSearch.FindNext(forward: false);
+                    return true;
+                case Keys.F1:                             // Help: the open tool's page, else the contents
+                    if (string.IsNullOrEmpty(_panels.Current?.HelpTag)) RunTool("clpHelp", ToolTrigger.Key);
+                    else WebLinks.OpenHelp(_panels.Current.HelpTag, this);
                     return true;
                 case Keys.F3 when FindReplaceOpen:
                     ((ClipX2.UI.Panels.FindReplacePanel)_panels.Current).FindNext(forward: true);

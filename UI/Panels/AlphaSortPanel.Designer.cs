@@ -125,7 +125,7 @@ namespace ClipX2.UI.Panels
             radioChicago.Name = "radioChicago";
             radioChicago.TabIndex = 1;
             radioChicago.Text = "C&hicago";
-            toolTip.SetToolTip(radioChicago, "Chicago Manual of Style: letters count up to the first parenthesis or comma, then start again. A word alone first, then followed by a parenthesis, a comma, a number, letters: New, Thomas before Newark");
+            toolTip.SetToolTip(radioChicago, "Letters up to the first comma or parenthesis, then again: New, Thomas before Newark");
             radioChicago.UseVisualStyleBackColor = true;
             //
             // checkBoxCase
@@ -136,7 +136,7 @@ namespace ClipX2.UI.Panels
             checkBoxCase.Name = "checkBoxCase";
             checkBoxCase.TabIndex = 4;
             checkBoxCase.Text = "&Case sensitive";
-            toolTip.SetToolTip(checkBoxCase, "Capitals before small letters, as two alphabets: Zebra before apple. Off: case is ignored (Apple before apple only when otherwise the same)");
+            toolTip.SetToolTip(checkBoxCase, "Capitals first, as two alphabets: Zebra before apple");
             checkBoxCase.UseVisualStyleBackColor = true;
             //
             // checkBoxDuplicates
@@ -146,7 +146,7 @@ namespace ClipX2.UI.Panels
             checkBoxDuplicates.Name = "checkBoxDuplicates";
             checkBoxDuplicates.TabIndex = 5;
             checkBoxDuplicates.Text = "Delete &duplicates";
-            toolTip.SetToolTip(checkBoxDuplicates, "A line the same as one already there goes (indents and runs of spaces aside; capitals count): the first stays");
+            toolTip.SetToolTip(checkBoxDuplicates, "Repeated lines go; the first stays");
             checkBoxDuplicates.UseVisualStyleBackColor = true;
             //
             // labelSampleTitle
@@ -179,7 +179,7 @@ namespace ClipX2.UI.Panels
             labelNote.MaximumSize = new System.Drawing.Size(233, 0);
             labelNote.Name = "labelNote";
             labelNote.TabIndex = 8;
-            labelNote.Text = "Sorts the selected lines, or the whole text. Each line moves whole, with its formatting; indents and runs of spaces don't count; blank lines go.";
+            labelNote.Text = "Sorts the selected lines, or all. Blank lines go.";
             //
             // buttonApply
             //

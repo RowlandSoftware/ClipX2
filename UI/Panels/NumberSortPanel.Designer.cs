@@ -129,7 +129,7 @@ namespace ClipX2.UI.Panels
             labelNote.MaximumSize = new System.Drawing.Size(233, 0);
             labelNote.Name = "labelNote";
             labelNote.TabIndex = 6;
-            labelNote.Text = "By the number each line starts with; lines without one go after, alphabetically, as do equal numbers. Sorts the selected lines, or the whole text; blank lines go.";
+            labelNote.Text = "Lines without a number go after, alphabetically. Blank lines go.";
             //
             // buttonApply
             //

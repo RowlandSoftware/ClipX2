@@ -504,7 +504,7 @@
             toolStripButtonUpperCase.Size = new System.Drawing.Size(52, 52);
             toolStripButtonUpperCase.Tag = "ccUPP";
             toolStripButtonUpperCase.Text = "Upper case";
-            toolStripButtonUpperCase.ToolTipText = "Upper Case - all letters to capitals";
+            toolStripButtonUpperCase.ToolTipText = "To upper case: all letters to capitals";
             // 
             // toolStripButtonLowerCase
             // 
@@ -1115,7 +1115,7 @@
             toolStripButtonSoKEY.Size = new System.Drawing.Size(52, 52);
             toolStripButtonSoKEY.Tag = "soKEY";
             toolStripButtonSoKEY.Text = "Keyword Sort";
-            toolStripButtonSoKEY.ToolTipText = "Sort comma-sepated list alphabetically. Each paragraph sorted separately";
+            toolStripButtonSoKEY.ToolTipText = "Sort a comma-separated list alphabetically. Each paragraph sorted separately";
             // 
             // tabLangTools
             // 
@@ -1152,7 +1152,7 @@
             toolStripButtonEdSPE.Size = new System.Drawing.Size(52, 52);
             toolStripButtonEdSPE.Tag = "chSPE";
             toolStripButtonEdSPE.Text = "Check Spelling and Grammar";
-            toolStripButtonEdSPE.ToolTipText = "Check for spelling errors, repeated words and grammar (Ctrl-H)";
+            toolStripButtonEdSPE.ToolTipText = "Check for spelling errors, repeated words and grammar (F7)";
             // 
             // toolStripButtonCheckPunctuation
             // 
@@ -1165,7 +1165,7 @@
             toolStripButtonCheckPunctuation.Size = new System.Drawing.Size(52, 52);
             toolStripButtonCheckPunctuation.Tag = "chPNC";
             toolStripButtonCheckPunctuation.Text = "Check Punctuation";
-            toolStripButtonCheckPunctuation.ToolTipText = "Check for spacing errors around punctuation and brackets, and umatched brackets and speech marks";
+            toolStripButtonCheckPunctuation.ToolTipText = "Check for spacing errors around punctuation and brackets, and unmatched brackets and speech marks";
             // 
             // toolStripButton3
             // 
