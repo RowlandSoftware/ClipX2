@@ -18,9 +18,11 @@ namespace ClipX2
         /// <summary>Each button's icon size at scale 1 (its picture's size in the designer).</summary>
         private readonly Dictionary<ToolStripItem, Size> _iconSizes = new Dictionary<ToolStripItem, Size>();
         private float _iconScale = 1f;
+        private bool _iconsReady; // InitIcons has run: the buttons have their final sizes
 
         private void InitIcons()
         {
+            _iconsReady = true;
             ApplyIcons();
             SvgIcons.Changed += IconStyleChanged;
             Disposed += (s, e) => SvgIcons.Changed -= IconStyleChanged;
@@ -47,10 +49,22 @@ namespace ClipX2
                 {
                     if (!(item.Tag is string tag) || tag.Length == 0) continue;
                     if (item.DisplayStyle != ToolStripItemDisplayStyle.Image && item.DisplayStyle != ToolStripItemDisplayStyle.ImageAndText) continue;
-                    if (!SvgIcons.Has(tag)) continue;
+                    // The tool groups' toolbars: the size for the window's width (Form1.Toolbars.cs)
+                    bool group = IsGroupStrip(strip);
+                    if (!SvgIcons.Has(tag))
+                    {
+                        if (group && ScaledPng(item, StageOf(strip)) is Image png) item.Image = png; // no SVG: the PNG, scaled
+                        continue;
+                    }
                     if (!_iconSizes.TryGetValue(item, out Size size))
-                        _iconSizes[item] = size = item.ImageScaling == ToolStripItemImageScaling.None && item.Image != null ? item.Image.Size : strip.ImageScalingSize;
-                    Size wanted = new Size(Math.Max(1, (int)Math.Round(size.Width * _iconScale)), Math.Max(1, (int)Math.Round(size.Height * _iconScale)));
+                        _iconSizes[item] = size = item.ImageScaling != ToolStripItemImageScaling.None ? strip.ImageScalingSize
+                            : item.Image != null ? item.Image.Size
+                            : new Size(DesignedIcon, DesignedIcon); // SVG only, shown at its own size: a full-size icon
+                    float itemScale = group ? GroupIconPixels(strip) / (float)DesignedIcon : _iconScale;
+                    Size wanted = new Size(Math.Max(1, (int)Math.Round(size.Width * itemScale)), Math.Max(1, (int)Math.Round(size.Height * itemScale)));
+                    // Favourites: the icon fills its button (as sized in the designer), whatever the PNG's size
+                    if (strip == toolStripFavourites && !item.AutoSize)
+                        wanted = new Size(Math.Max(1, item.Width - ButtonBorder), Math.Max(1, item.Height - ButtonBorder));
                     Image icon = SvgIcons.Get(tag, wanted);
                     if (icon != null) item.Image = icon;
                 }

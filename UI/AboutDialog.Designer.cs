@@ -41,7 +41,7 @@ namespace ClipX2.UI
             // 
             // labelTitle
             // 
-            labelTitle.Font = new System.Drawing.Font("Baskerville Nova Pro SemiBold", 47.9999924F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+            labelTitle.Font = new System.Drawing.Font("Bell MT", 48F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
             labelTitle.ForeColor = System.Drawing.Color.FromArgb(31, 56, 100);
             labelTitle.Location = new System.Drawing.Point(12, 9);
             labelTitle.Name = "labelTitle";
@@ -113,15 +113,15 @@ namespace ClipX2.UI
             // 
             // pictureBox1
             // 
+            pictureBox1.Cursor = System.Windows.Forms.Cursors.Hand;
             pictureBox1.Image = (System.Drawing.Image)resources.GetObject("pictureBox1.Image");
             pictureBox1.InitialImage = (System.Drawing.Image)resources.GetObject("pictureBox1.InitialImage");
-            pictureBox1.Location = new System.Drawing.Point(28, 12);
+            pictureBox1.Location = new System.Drawing.Point(28, 474);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new System.Drawing.Size(78, 78);
             pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
             pictureBox1.TabIndex = 8;
             pictureBox1.TabStop = false;
-            pictureBox1.Cursor = System.Windows.Forms.Cursors.Hand;
             pictureBox1.Click += pictureBox1_Click;
             // 
             // AboutDialog

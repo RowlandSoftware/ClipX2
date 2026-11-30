@@ -53,6 +53,7 @@ namespace ClipX2
             InitStyles();
             InitFind();   // "What do you want to do?"
             InitAppButtons();
+            InitToolbarSizing(); // the tool groups' toolbars shrink as the window narrows (Form1.Toolbars.cs)
             InitIcons();        // toolbar icons from SVG (Form1.Icons.cs)
             InitPowerButtons(); // the column on the right (Form1.PowerButtons.cs)
             InitUndo();         // Undo and Redo, across plain / rich switches too (Form1.Undo.cs)
@@ -566,6 +567,7 @@ namespace ClipX2
             DisplaySettings d = AppSettings.Current.Display;
             if (richTextBox1.WordWrap != d.WordWrap) richTextBox1.WordWrap = d.WordWrap;
             richTextBox1.WholeWordSelection = AppSettings.Current.WholeWordMouseSelection;
+            ApplyFavouritesSize();
             if (!_isRtfMode || richTextBox1.TextLength == 0)
             {
                 // Plain text: the plain-text font; an empty rich text (a blank start): the default rich-text font

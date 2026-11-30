@@ -284,6 +284,10 @@ namespace ClipX2.UI
         public bool UseFixedFont { get; set; }
         /// <summary>Wrap long lines in the window (display only: the text itself is unchanged).</summary>
         public bool WordWrap { get; set; } = true;
+        /// <summary>The Favourites buttons' icon size in pixels: 40 Large, 32 Medium, 24 Small, 20 Very small (two rows); see FavouriteSizes.</summary>
+        public int FavouritesIcon { get; set; } = FavouriteSizes.LargeIcon;
+        /// <summary>The Favourites in order, by tool tag (the first as many as fit are shown); null: not yet arranged (Form1.Favourites.cs).</summary>
+        public System.Collections.Generic.List<string> Favourites { get; set; }
 
         public FontSpec CurrentFont => UseFixedFont ? FixedFont : ProportionalFont;
     }

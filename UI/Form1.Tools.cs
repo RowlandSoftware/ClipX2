@@ -32,17 +32,24 @@ namespace ClipX2
         private void WireToolButtons()
         {
             foreach (ToolStrip strip in ToolStrips)
+            {
+                if (strip == toolStripFavourites) continue; // made in code, and wired as made (Form1.Favourites.cs)
                 foreach (ToolStripItem item in strip.Items)
                     if (item.Tag is string tag && tag.Length > 0 && !(item is ToolStripControlHost) && !(item is ToolStripSplitButton)) // lists (font, size) and colour buttons have their own events
-                        item.MouseUp += (s, e) =>
-                        {
-                            ClipX2.UI.Panels.SidePanelView panelBefore = _panels.Current;
-                            if (e.Button == MouseButtons.Left) RunTool(tag, ToolTrigger.Click);
-                            else if (e.Button == MouseButtons.Right) RunTool(tag, ToolTrigger.RightClick);
-                            else return;
-                            BackToText(panelBefore);
-                        };
+                        WireToolButton(item, tag);
+            }
         }
+
+        /// <summary>A tool button: a click runs the tool (its options, if it has any), a right-click with the last settings.</summary>
+        private void WireToolButton(ToolStripItem item, string tag) =>
+            item.MouseUp += (s, e) =>
+            {
+                ClipX2.UI.Panels.SidePanelView panelBefore = _panels.Current;
+                if (e.Button == MouseButtons.Left) RunTool(tag, ToolTrigger.Click);
+                else if (e.Button == MouseButtons.Right) RunTool(tag, ToolTrigger.RightClick);
+                else return;
+                BackToText(panelBefore);
+            };
 
         /// <summary>
         /// After a tool button: the focus back in the text, so typing carries on (a click on a tab
@@ -85,7 +92,7 @@ namespace ClipX2
                 return;
             }
 
-            UsageStatistics.Record(tag, fromPowerButton: how == ToolTrigger.PowerButton);
+            if (!_inCombination) UsageStatistics.Record(tag, fromPowerButton: how == ToolTrigger.PowerButton); // a combined button's parts count as its use
             _lastTool = tag;
             _quickSearch.Deactivate();     // Find all's highlights go
             CloseOtherOptions(tag, how);
@@ -224,6 +231,10 @@ namespace ClipX2
                     ShowPanel<ClipX2.UI.Panels.FindReplacePanel>(p => p.Attach(box, ShowStatus));
                     ((ClipX2.UI.Panels.FindReplacePanel)_panels.Current).Begin();
                     break;
+
+                // Favourites' combined buttons: several tools in one click (Form1.Favourites.cs)
+                case "fvTSS":
+                case "fvRML": RunCombination(tag); break;
 
                 // PowerButton extras (ClipX 1's PowerButton-only tools): they act on the editor
                 case "pbCLR": box.Select(box.SelectionStart, 0); break;

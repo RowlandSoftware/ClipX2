@@ -137,6 +137,9 @@ namespace ClipX2.UI
             radioFixed.Checked = d.UseFixedFont;
             radioProportional.Checked = !d.UseFixedFont;
             checkBoxWordWrap.Checked = d.WordWrap;
+            comboFavouritesSize.Items.Clear();
+            comboFavouritesSize.Items.AddRange(FavouriteSizes.All); // "Large: 5 buttons"…
+            comboFavouritesSize.SelectedItem = FavouriteSizes.For(d.FavouritesIcon);
             checkBoxHideFormattingWarning.Checked = AppSettings.Current.HideFormattingLossWarning;
             checkBoxWholeWords.Checked = AppSettings.Current.WholeWordMouseSelection;
 
@@ -193,6 +196,7 @@ namespace ClipX2.UI
             d.RichTextFont = Copy(_rich);
             d.UseFixedFont = radioFixed.Checked;
             d.WordWrap = checkBoxWordWrap.Checked;
+            if (comboFavouritesSize.SelectedItem is FavouriteSizes.Choice favourites) d.FavouritesIcon = favourites.Icon;
             all.HideFormattingLossWarning = checkBoxHideFormattingWarning.Checked;
             all.WholeWordMouseSelection = checkBoxWholeWords.Checked;
 

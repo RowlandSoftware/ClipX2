@@ -39,6 +39,8 @@ namespace ClipX2.UI
             textBoxRichFont = new System.Windows.Forms.TextBox();
             buttonRichFont = new System.Windows.Forms.Button();
             checkBoxWordWrap = new System.Windows.Forms.CheckBox();
+            labelFavouritesSize = new System.Windows.Forms.Label();
+            comboFavouritesSize = new System.Windows.Forms.ComboBox();
             tabSpelling = new System.Windows.Forms.TabPage();
             labelDictionaries = new System.Windows.Forms.Label();
             listViewDictionaries = new System.Windows.Forms.ListView();
@@ -228,6 +230,8 @@ namespace ClipX2.UI
             tabDisplay.Controls.Add(textBoxRichFont);
             tabDisplay.Controls.Add(buttonRichFont);
             tabDisplay.Controls.Add(checkBoxWordWrap);
+            tabDisplay.Controls.Add(labelFavouritesSize);
+            tabDisplay.Controls.Add(comboFavouritesSize);
             tabDisplay.Location = new System.Drawing.Point(4, 26);
             tabDisplay.Name = "tabDisplay";
             tabDisplay.Padding = new System.Windows.Forms.Padding(3);
@@ -356,6 +360,24 @@ namespace ClipX2.UI
             checkBoxWordWrap.TabIndex = 12;
             checkBoxWordWrap.Text = "&Word wrap (display only)";
             checkBoxWordWrap.UseVisualStyleBackColor = true;
+            //
+            // labelFavouritesSize
+            //
+            labelFavouritesSize.AutoSize = true;
+            labelFavouritesSize.Location = new System.Drawing.Point(12, 296);
+            labelFavouritesSize.Name = "labelFavouritesSize";
+            labelFavouritesSize.Size = new System.Drawing.Size(150, 19);
+            labelFavouritesSize.TabIndex = 13;
+            labelFavouritesSize.Text = "F&avourites buttons:";
+            //
+            // comboFavouritesSize
+            //
+            comboFavouritesSize.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboFavouritesSize.FormattingEnabled = true;
+            comboFavouritesSize.Location = new System.Drawing.Point(176, 292);
+            comboFavouritesSize.Name = "comboFavouritesSize";
+            comboFavouritesSize.Size = new System.Drawing.Size(220, 27);
+            comboFavouritesSize.TabIndex = 14;
             // 
             // tabSpelling
             // 
@@ -939,6 +961,8 @@ namespace ClipX2.UI
         private System.Windows.Forms.TextBox textBoxRichFont;
         private System.Windows.Forms.Button buttonRichFont;
         private System.Windows.Forms.CheckBox checkBoxWordWrap;
+        private System.Windows.Forms.Label labelFavouritesSize;
+        private System.Windows.Forms.ComboBox comboFavouritesSize;
         private System.Windows.Forms.TabPage tabGeneral;
         private System.Windows.Forms.Label labelSettingsIntro;
         private System.Windows.Forms.LinkLabel linkSettingsFolder;

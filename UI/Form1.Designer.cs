@@ -189,7 +189,7 @@
             tabControl1.Margin = new System.Windows.Forms.Padding(4);
             tabControl1.Name = "tabControl1";
             tabControl1.SelectedIndex = 0;
-            tabControl1.Size = new System.Drawing.Size(507, 88);
+            tabControl1.Size = new System.Drawing.Size(506, 88);
             tabControl1.TabIndex = 2;
             // 
             // tabStyles
@@ -199,7 +199,7 @@
             tabStyles.Location = new System.Drawing.Point(4, 26);
             tabStyles.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             tabStyles.Name = "tabStyles";
-            tabStyles.Size = new System.Drawing.Size(499, 58);
+            tabStyles.Size = new System.Drawing.Size(498, 58);
             tabStyles.TabIndex = 6;
             tabStyles.Text = "Styles";
             tabStyles.UseVisualStyleBackColor = true;
@@ -474,7 +474,7 @@
             tabCase.Margin = new System.Windows.Forms.Padding(4);
             tabCase.Name = "tabCase";
             tabCase.Padding = new System.Windows.Forms.Padding(4);
-            tabCase.Size = new System.Drawing.Size(499, 58);
+            tabCase.Size = new System.Drawing.Size(498, 58);
             tabCase.TabIndex = 0;
             tabCase.Text = "Case";
             tabCase.UseVisualStyleBackColor = true;
@@ -488,7 +488,7 @@
             toolStripCase.Location = new System.Drawing.Point(4, 4);
             toolStripCase.Name = "toolStripCase";
             toolStripCase.Padding = new System.Windows.Forms.Padding(0);
-            toolStripCase.Size = new System.Drawing.Size(491, 55);
+            toolStripCase.Size = new System.Drawing.Size(490, 55);
             toolStripCase.Stretch = true;
             toolStripCase.TabIndex = 0;
             toolStripCase.Text = "Case";
@@ -591,7 +591,7 @@
             tabEdit.Margin = new System.Windows.Forms.Padding(4);
             tabEdit.Name = "tabEdit";
             tabEdit.Padding = new System.Windows.Forms.Padding(4);
-            tabEdit.Size = new System.Drawing.Size(499, 58);
+            tabEdit.Size = new System.Drawing.Size(498, 58);
             tabEdit.TabIndex = 1;
             tabEdit.Text = "Edit";
             tabEdit.UseVisualStyleBackColor = true;
@@ -605,7 +605,7 @@
             toolStrip6.Location = new System.Drawing.Point(4, 4);
             toolStrip6.Name = "toolStrip6";
             toolStrip6.Padding = new System.Windows.Forms.Padding(0);
-            toolStrip6.Size = new System.Drawing.Size(491, 55);
+            toolStrip6.Size = new System.Drawing.Size(490, 55);
             toolStrip6.Stretch = true;
             toolStrip6.TabIndex = 1;
             toolStrip6.Tag = "";
@@ -733,7 +733,7 @@
             tabFormat.Location = new System.Drawing.Point(4, 26);
             tabFormat.Margin = new System.Windows.Forms.Padding(4);
             tabFormat.Name = "tabFormat";
-            tabFormat.Size = new System.Drawing.Size(499, 58);
+            tabFormat.Size = new System.Drawing.Size(498, 58);
             tabFormat.TabIndex = 2;
             tabFormat.Text = "Format";
             tabFormat.UseVisualStyleBackColor = true;
@@ -747,7 +747,7 @@
             toolStrip5.Location = new System.Drawing.Point(0, 0);
             toolStrip5.Name = "toolStrip5";
             toolStrip5.Padding = new System.Windows.Forms.Padding(0);
-            toolStrip5.Size = new System.Drawing.Size(499, 55);
+            toolStrip5.Size = new System.Drawing.Size(498, 55);
             toolStrip5.Stretch = true;
             toolStrip5.TabIndex = 1;
             toolStrip5.Text = "Case";
@@ -875,7 +875,7 @@
             tabLists.Location = new System.Drawing.Point(4, 26);
             tabLists.Margin = new System.Windows.Forms.Padding(4);
             tabLists.Name = "tabLists";
-            tabLists.Size = new System.Drawing.Size(499, 58);
+            tabLists.Size = new System.Drawing.Size(498, 58);
             tabLists.TabIndex = 3;
             tabLists.Text = "Lists";
             tabLists.UseVisualStyleBackColor = true;
@@ -889,7 +889,7 @@
             toolStrip4.Location = new System.Drawing.Point(0, 0);
             toolStrip4.Name = "toolStrip4";
             toolStrip4.Padding = new System.Windows.Forms.Padding(0);
-            toolStrip4.Size = new System.Drawing.Size(499, 55);
+            toolStrip4.Size = new System.Drawing.Size(498, 55);
             toolStrip4.Stretch = true;
             toolStrip4.TabIndex = 1;
             toolStrip4.Text = "Case";
@@ -982,9 +982,10 @@
             toolStripButtonLiIIN.AccessibleName = "Increase indent";
             toolStripButtonLiIIN.AutoSize = false;
             toolStripButtonLiIIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            toolStripButtonLiIIN.Font = new System.Drawing.Font("Segoe UI Symbol", 18F);
+            toolStripButtonLiIIN.Font = new System.Drawing.Font("Segoe UI Symbol", 9F);
+            toolStripButtonLiIIN.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             toolStripButtonLiIIN.Name = "toolStripButtonLiIIN";
-            toolStripButtonLiIIN.Size = new System.Drawing.Size(40, 52);
+            toolStripButtonLiIIN.Size = new System.Drawing.Size(52, 52);
             toolStripButtonLiIIN.Tag = "stIIN";
             toolStripButtonLiIIN.Text = "Promote";
             toolStripButtonLiIIN.ToolTipText = "Promote list item";
@@ -994,9 +995,10 @@
             toolStripButtonLiDIN.AccessibleName = "Decrease indent";
             toolStripButtonLiDIN.AutoSize = false;
             toolStripButtonLiDIN.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            toolStripButtonLiDIN.Font = new System.Drawing.Font("Segoe UI Symbol", 18F);
+            toolStripButtonLiDIN.Font = new System.Drawing.Font("Segoe UI Symbol", 9F);
+            toolStripButtonLiDIN.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             toolStripButtonLiDIN.Name = "toolStripButtonLiDIN";
-            toolStripButtonLiDIN.Size = new System.Drawing.Size(40, 52);
+            toolStripButtonLiDIN.Size = new System.Drawing.Size(52, 52);
             toolStripButtonLiDIN.Tag = "stDIN";
             toolStripButtonLiDIN.Text = "Demote";
             toolStripButtonLiDIN.ToolTipText = "Demote list item";
@@ -1007,7 +1009,7 @@
             tabSorting.Location = new System.Drawing.Point(4, 26);
             tabSorting.Margin = new System.Windows.Forms.Padding(4);
             tabSorting.Name = "tabSorting";
-            tabSorting.Size = new System.Drawing.Size(499, 58);
+            tabSorting.Size = new System.Drawing.Size(498, 58);
             tabSorting.TabIndex = 4;
             tabSorting.Text = "Sorting";
             tabSorting.UseVisualStyleBackColor = true;
@@ -1021,7 +1023,7 @@
             toolStrip7.Location = new System.Drawing.Point(0, 0);
             toolStrip7.Name = "toolStrip7";
             toolStrip7.Padding = new System.Windows.Forms.Padding(0);
-            toolStrip7.Size = new System.Drawing.Size(499, 55);
+            toolStrip7.Size = new System.Drawing.Size(498, 55);
             toolStrip7.Stretch = true;
             toolStrip7.TabIndex = 1;
             toolStrip7.Text = "Case";
@@ -1123,7 +1125,7 @@
             tabLangTools.Location = new System.Drawing.Point(4, 26);
             tabLangTools.Margin = new System.Windows.Forms.Padding(4);
             tabLangTools.Name = "tabLangTools";
-            tabLangTools.Size = new System.Drawing.Size(499, 58);
+            tabLangTools.Size = new System.Drawing.Size(498, 58);
             tabLangTools.TabIndex = 5;
             tabLangTools.Text = "Language Tools";
             tabLangTools.UseVisualStyleBackColor = true;
@@ -1136,7 +1138,7 @@
             toolStrip2.Location = new System.Drawing.Point(0, 0);
             toolStrip2.Name = "toolStrip2";
             toolStrip2.Padding = new System.Windows.Forms.Padding(0);
-            toolStrip2.Size = new System.Drawing.Size(499, 55);
+            toolStrip2.Size = new System.Drawing.Size(498, 55);
             toolStrip2.Stretch = true;
             toolStrip2.TabIndex = 1;
             toolStrip2.Text = "Case";
@@ -1231,7 +1233,7 @@
             // panel2
             // 
             panel2.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
-            panel2.Location = new System.Drawing.Point(1031, 85);
+            panel2.Location = new System.Drawing.Point(1030, 85);
             panel2.Margin = new System.Windows.Forms.Padding(4);
             panel2.Name = "panel2";
             panel2.Size = new System.Drawing.Size(66, 468);
@@ -1245,7 +1247,7 @@
             toolStrip3.Location = new System.Drawing.Point(0, 556);
             toolStrip3.Name = "toolStrip3";
             toolStrip3.Padding = new System.Windows.Forms.Padding(0, 0, 2, 0);
-            toolStrip3.Size = new System.Drawing.Size(1097, 32);
+            toolStrip3.Size = new System.Drawing.Size(1096, 32);
             toolStrip3.TabIndex = 5;
             toolStrip3.Text = "toolStrip3";
             // 
@@ -1359,8 +1361,8 @@
             toolStripButtonRedo.Enabled = false;
             toolStripButtonRedo.Font = new System.Drawing.Font("Segoe UI Symbol", 14F);
             toolStripButtonRedo.Name = "toolStripButtonRedo";
-            toolStripButtonRedo.Tag = "clpRedo";
             toolStripButtonRedo.Size = new System.Drawing.Size(32, 29);
+            toolStripButtonRedo.Tag = "clpRedo";
             toolStripButtonRedo.Text = "↷";
             toolStripButtonRedo.ToolTipText = "Redo (Ctrl+Y): what Undo took back";
             // 
@@ -1372,8 +1374,8 @@
             toolStripButtonUndo.Enabled = false;
             toolStripButtonUndo.Font = new System.Drawing.Font("Segoe UI Symbol", 14F);
             toolStripButtonUndo.Name = "toolStripButtonUndo";
-            toolStripButtonUndo.Tag = "clpUndo";
             toolStripButtonUndo.Size = new System.Drawing.Size(32, 29);
+            toolStripButtonUndo.Tag = "clpUndo";
             toolStripButtonUndo.Text = "↶";
             toolStripButtonUndo.ToolTipText = "Undo (Ctrl+Z): typing and tools, one step at a time; a switch between plain and rich text too";
             // 
@@ -1413,7 +1415,7 @@
             tabControl3.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             tabControl3.Controls.Add(tabPage1);
             tabControl3.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-            tabControl3.Location = new System.Drawing.Point(741, 0);
+            tabControl3.Location = new System.Drawing.Point(740, 0);
             tabControl3.Margin = new System.Windows.Forms.Padding(4);
             tabControl3.Name = "tabControl3";
             tabControl3.SelectedIndex = 0;
@@ -1482,13 +1484,13 @@
             // 
             // toolStripButton2
             // 
+            toolStripButton2.AccessibleName = "About ClipX";
             toolStripButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             toolStripButton2.Image = (System.Drawing.Image)resources.GetObject("toolStripButton2.Image");
             toolStripButton2.ImageTransparentColor = System.Drawing.Color.Magenta;
             toolStripButton2.Name = "toolStripButton2";
             toolStripButton2.Size = new System.Drawing.Size(36, 47);
             toolStripButton2.Tag = "clpAbout";
-            toolStripButton2.AccessibleName = "About ClipX";
             toolStripButton2.Text = "About ClipX";
             toolStripButton2.ToolTipText = "About ClipX: the version, copyright and web site";
             // 
@@ -1515,7 +1517,7 @@
             richTextBox1.Location = new System.Drawing.Point(245, 85);
             richTextBox1.Margin = new System.Windows.Forms.Padding(4);
             richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new System.Drawing.Size(784, 468);
+            richTextBox1.Size = new System.Drawing.Size(783, 468);
             richTextBox1.TabIndex = 0;
             richTextBox1.Text = "";
             // 
@@ -1523,7 +1525,7 @@
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(1097, 588);
+            ClientSize = new System.Drawing.Size(1096, 588);
             Controls.Add(tabControl3);
             Controls.Add(toolStrip3);
             Controls.Add(panel2);
