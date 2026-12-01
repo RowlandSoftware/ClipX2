@@ -91,9 +91,16 @@ namespace ClipX2.UI
         }
     }
 
-    /// <summary>Reads a RichTextBox's paragraphs and formatting runs into a <see cref="FormattedDocument"/>, via TOM.</summary>
+    /// <summary>
+    /// Reads a RichTextBox's paragraphs and formatting runs into a <see cref="FormattedDocument"/>, via TOM.
+    /// A table row (RichEdit keeps it as U+FFF9 and a paragraph mark, each cell's text ending in
+    /// U+0007, then U+FFFB and a paragraph mark) becomes one paragraph, its cells separated by
+    /// tabs, as RichEdit's own plain text and spreadsheets' do (Calc copies a range so).
+    /// </summary>
     public static class RichEditReader
     {
+        private const char RowStart = '\uFFF9', RowEnd = '\uFFFB', CellEnd = '\u0007';
+
         private const int tomParagraph = 4;
         private const int tomTrue = -1;
         private const int tomUndefined = -9999999;
@@ -108,6 +115,8 @@ namespace ClipX2.UI
             var result = new FormattedDocument();
             ITextRange para = tom.Range(0, 0);
             ITextRange run = tom.Range(0, 0);
+            FormattedParagraph row = null; // a table row being read: its cells so far
+            int cells = 0;
             try
             {
                 int storyLength = para.StoryLength;
@@ -118,10 +127,29 @@ namespace ClipX2.UI
                     para.Expand(tomParagraph);
                     int paraEnd = Math.Max(para.End, pos + 1);
 
-                    var p = new FormattedParagraph();
-                    ReadParagraphFormat(para, p);
+                    string paraText = para.Text ?? "";
+                    // A table row's start: its cells (paragraphs ending in U+0007) make one paragraph
+                    if (paraText.Length > 0 && paraText[0] == RowStart)
+                    {
+                        if (row != null) result.Paragraphs.Add(row); // a row inside a row: flattened
+                        row = new FormattedParagraph();
+                        cells = 0;
+                        pos = paraEnd;
+                        continue;
+                    }
+                    if (paraText.Length > 0 && paraText[0] == RowEnd)
+                    {
+                        if (row != null) result.Paragraphs.Add(row);
+                        row = null;
+                        pos = paraEnd;
+                        continue;
+                    }
 
-                    // Runs, up to (not including) the paragraph mark
+                    var p = row ?? new FormattedParagraph();
+                    if (row == null || cells == 0) ReadParagraphFormat(para, p);
+                    if (row != null && cells > 0) p.Runs.Add(new FormattedRun { Text = "\t" }); // between cells
+
+                    // Runs, up to (not including) the paragraph mark (or the cell's end)
                     int contentEnd = paraEnd - 1;
                     int runPos = pos;
                     while (runPos < contentEnd)
@@ -136,7 +164,8 @@ namespace ClipX2.UI
                         runPos = runEnd;
                     }
 
-                    result.Paragraphs.Add(p);
+                    if (row != null) cells++;
+                    else result.Paragraphs.Add(p);
                     pos = paraEnd;
                 }
             }
@@ -146,6 +175,7 @@ namespace ClipX2.UI
                 Marshal.ReleaseComObject(para);
                 Marshal.ReleaseComObject(tom);
             }
+            if (row != null) result.Paragraphs.Add(row); // a row without its end
             return result;
         }
 
@@ -211,6 +241,7 @@ namespace ClipX2.UI
         {
             string text = range.Text ?? "";
             text = text.Replace("￼", ""); // embedded objects (pictures) can't be exported as text
+            text = text.Replace(CellEnd.ToString(), "").Replace(RowStart.ToString(), "").Replace(RowEnd.ToString(), ""); // table marks
             if (text.Length == 0) return null;
 
             var r = new FormattedRun { Text = text };

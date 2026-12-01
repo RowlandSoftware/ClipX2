@@ -27,6 +27,12 @@ namespace ClipX2.UI
 
         public DisplaySettings Display { get; set; } = new DisplaySettings();
 
+        /// <summary>Style advice (chStyle): fiction or not, and the checks left out.</summary>
+        public StyleSettings Style { get; set; } = new StyleSettings();
+
+        /// <summary>Thesaurus (chTHE): whether broader words and opposites are listed too.</summary>
+        public ThesaurusSettings Thesaurus { get; set; } = new ThesaurusSettings();
+
         /// <summary>
         /// Don't warn that formatting may be lost on switching to plain text (the warning's own
         /// "Do not show this warning again", and Options, General: "Hide warning about loss of formatting").
@@ -133,6 +139,8 @@ namespace ClipX2.UI
                 AppSettings s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions);
                 if (s == null) return new AppSettings();
                 s.Spelling ??= new SpellingSettings();
+                s.Style ??= new StyleSettings();
+                s.Thesaurus ??= new ThesaurusSettings();
                 s.Grammar ??= new GrammarSettings();
                 s.Grammar.DisabledRules ??= new System.Collections.Generic.List<string>();
                 s.Display ??= new DisplaySettings();
@@ -290,6 +298,23 @@ namespace ClipX2.UI
         public System.Collections.Generic.List<string> Favourites { get; set; }
 
         public FontSpec CurrentFont => UseFixedFont ? FixedFont : ProportionalFont;
+    }
+
+    /// <summary>Style advice (chStyle; ClipX2.TextEngine.Style.StyleChecker).</summary>
+    public sealed class StyleSettings
+    {
+        /// <summary>Fiction: dialogue isn't checked as prose, and dialogue tags and telling words are.</summary>
+        public bool Fiction { get; set; }
+
+        /// <summary>The checks not stepped through (StyleKind names); all are by default.</summary>
+        public System.Collections.Generic.List<string> SkippedChecks { get; set; } = new System.Collections.Generic.List<string>();
+    }
+
+    /// <summary>Thesaurus (chTHE; ClipX2.TextEngine.Synonyms).</summary>
+    public sealed class ThesaurusSettings
+    {
+        /// <summary>List broader words (fasten for tie) and opposites as well as synonyms.</summary>
+        public bool ShowBroader { get; set; }
     }
 
     /// <summary>Spelling checker options (the side panel and the Options dialog).</summary>

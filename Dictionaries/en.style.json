@@ -1,0 +1,348 @@
+// Style Advice (chStyle): the word lists and limits for English. ClipX looks for
+// <dictionary>.style.json (en_GB.style.json) and then <language>.style.json (this file), in the
+// user's Dictionaries folder and then the program's. Another language needs a file like this
+// one; the checks themselves are the same. All words lower case. Comments and trailing commas allowed.
+{
+  "language": "en",
+
+  // Overall figures need a text of at least this size; the checks run on any text
+  "minimumWords": 300,
+  "minimumSentences": 15,
+
+  // Targets shown beside the figures (rough guides, not rules)
+  "targets": {
+    "glueMaxPercent": 40,
+    "stickyMaxPercent": 20,    // sticky sentences, of all sentences: a guess, to be tuned
+    "pronounMinPercent": 4,
+    "pronounMaxPercent": 15,
+    "initialPronounMaxPercent": 30,
+    "adverbMaxPercent": 3,
+    "passiveMaxPercent": 10
+  },
+
+  // Sticky sentences: the share of glue words in a sentence of at least minimumWords words
+  "sticky": { "minimumWords": 10, "stickyPercent": 45, "veryStickyPercent": 60 },
+
+  // Glue words: the commonest words, which hold a sentence together but carry little meaning.
+  // ClipX's own list: function words and the commonest verbs and adverbs.
+  "glueWords": [
+    "a", "an", "the", "this", "that", "these", "those", "some", "any", "no", "every", "each", "all", "both",
+    "either", "neither", "other", "another", "such", "much", "many", "more", "most", "few", "less", "least",
+    "lot", "lots", "own", "same", "one", "ones",
+    "i", "me", "my", "mine", "myself", "you", "your", "yours", "yourself", "yourselves", "he", "him", "his",
+    "himself", "she", "her", "hers", "herself", "it", "its", "itself", "we", "us", "our", "ours", "ourselves",
+    "they", "them", "their", "theirs", "themselves", "who", "whom", "whose", "which", "what", "whatever",
+    "whoever", "someone", "somebody", "something", "anyone", "anybody", "anything", "everyone",
+    "everybody", "everything", "nothing", "nobody", "none",
+    "about", "above", "across", "after", "against", "along", "among", "around", "as", "at", "before",
+    "behind", "below", "beneath", "beside", "between", "beyond", "by", "down", "during", "except", "for",
+    "from", "in", "inside", "into", "like", "near", "of", "off", "on", "onto", "out", "outside", "over",
+    "past", "since", "through", "throughout", "till", "to", "toward", "towards", "under", "until", "up",
+    "upon", "with", "within", "without", "via",
+    "and", "but", "or", "nor", "so", "yet", "if", "then", "than", "because", "although", "though",
+    "while", "whilst", "when", "whenever", "where", "wherever", "whether", "unless", "once", "how", "why",
+    "be", "am", "is", "are", "was", "were", "been", "being", "have", "has", "had", "having", "do", "does",
+    "did", "doing", "done", "will", "would", "shall", "should", "can", "could", "may", "might", "must",
+    "ought", "i'm", "it's", "don't", "didn't", "doesn't", "isn't", "wasn't", "aren't", "weren't",
+    "can't", "couldn't", "won't", "wouldn't", "i'll", "you're", "he's", "she's", "we're", "they're",
+    "that's", "there's", "let's", "i've", "you've", "we've", "they've", "i'd",
+    "get", "gets", "got", "getting", "gotten", "go", "goes", "went", "gone", "going", "make", "makes",
+    "made", "making", "say", "says", "said", "saying", "know", "knows", "knew", "known", "think",
+    "thinks", "thought", "take", "takes", "took", "taken", "come", "comes", "came", "coming", "see",
+    "sees", "saw", "seen", "look", "looks", "looked", "want", "wants", "wanted", "give", "gives", "gave",
+    "given", "use", "used", "find", "found", "tell", "told", "ask", "asked", "seem", "seemed", "seems",
+    "put", "keep", "kept", "let", "mean", "meant",
+    "not", "very", "just", "also", "too", "only", "even", "still", "already", "again", "ever", "never",
+    "always", "often", "now", "here", "there", "well", "really", "quite", "rather", "almost", "away",
+    "back", "however", "perhaps", "maybe", "yes", "oh", "thing", "things", "way", "new", "good",
+    "time", "times", "two", "first", "last", "next"
+  ],
+
+  // Pronouns, for the pronoun figures and for sentence starts
+  "pronouns": [
+    "i", "me", "my", "mine", "myself", "you", "your", "yours", "yourself", "yourselves",
+    "he", "him", "his", "himself", "she", "her", "hers", "herself", "it", "its", "itself",
+    "we", "us", "our", "ours", "ourselves", "they", "them", "their", "theirs", "themselves"
+  ],
+
+  // Determiners, treated as one word when comparing phrases ("the old road" ~ "an old road")
+  "articles": [ "a", "an", "the" ],
+
+  // Adverbs. Most end in the suffix; the words listed under notAdverbs end that way but aren't
+  // (or aren't worth flagging). Flat adverbs (no -ly: "going too quick", "drove fast") are
+  // only counted where an adverb can be: after a verb, not after a linking verb ("was fast")
+  // or a determiner ("a fast car"), and at the end of a clause or before a preposition.
+  "adverbs": {
+    "suffix": "ly",
+    "minimumLength": 5,
+    // Not an adverb if the spelling dictionary knows one of these forms of it: a verb
+    // (sully: sullying), a noun (belly: bellies) or an adjective (lovely: lovelier).
+    // Before ">", what to take off the end; after it, what to put on.
+    "notIfForms": [ "y>ying", "y>ies", "y>ier" ],
+    "notAdverbs": [
+      "only", "early", "likely", "unlikely", "daily", "weekly", "monthly", "yearly", "hourly", "nightly",
+      "quarterly", "family", "ally", "rally", "tally", "sally", "dally", "folly", "jolly", "holly", "lolly",
+      "belly", "jelly", "telly", "bully", "gully", "fully", "lily", "silly", "hilly", "chilly", "frilly",
+      "ugly", "holy", "oily", "wily", "sly", "fly", "apply", "reply", "supply", "imply", "comply",
+      "multiply", "rely", "july", "italy", "melancholy", "anomaly", "monopoly", "assembly", "butterfly",
+      "dragonfly", "firefly", "homily", "doily", "bubbly", "curly", "burly", "surly", "woolly", "smelly",
+      "friendly", "unfriendly", "lovely", "lonely", "lively", "lowly", "manly", "womanly", "kingly",
+      "queenly", "princely", "saintly", "ghostly", "ghastly", "deadly", "costly", "timely", "untimely",
+      "orderly", "elderly", "cowardly", "scholarly", "worldly", "unworldly", "earthly", "heavenly",
+      "beastly", "brotherly", "sisterly", "motherly", "fatherly", "neighbourly", "neighborly", "leisurely",
+      "comely", "homely", "courtly", "stately", "portly", "measly", "prickly", "wriggly", "wobbly",
+      "crinkly", "sparkly", "giggly", "gangly", "grisly", "grizzly", "gnarly", "pearly", "steely",
+      "squiggly", "jelly", "underbelly", "potbelly", "rely", "ply", "plywood", "bodily", "goodly",
+      "kindly", "sickly", "slovenly", "unruly", "unseemly", "seemly", "sprightly", "beastly", "dastardly"
+    ],
+    "flatAdverbs": [
+      "fast", "quick", "slow", "hard", "loud", "quiet", "soft", "easy", "tight", "deep", "high", "low",
+      "late", "straight", "wrong", "right", "clean", "clear", "close", "direct", "sharp", "smooth",
+      "rough", "bad", "real", "awful", "proper", "careful"
+    ],
+    // A flat adverb and the word after it that together make a preposition, not an adverb:
+    // "as close to the edge as possible", "next to the door", "far from home"
+    "prepositions": [ "close to", "close by", "close on", "near to", "next to", "far from", "clear of", "right of" ],
+    // Words after which a flat adverb is an adjective ("was quick", "seemed slow")
+    "linkingVerbs": [
+      "be", "am", "is", "are", "was", "were", "been", "being", "seem", "seems", "seemed", "look", "looks",
+      "looked", "feel", "feels", "felt", "become", "becomes", "became", "appear", "appears", "appeared",
+      "sound", "sounds", "sounded", "smell", "smells", "smelt", "smelled", "taste", "tastes", "tasted",
+      "get", "gets", "got", "grow", "grows", "grew", "turn", "turns", "turned", "stay", "stays", "stayed",
+      "remain", "remains", "remained", "keep", "keeps", "kept"
+    ],
+    // Words after which a flat adverb belongs to a noun ("a fast car", "the hard part")
+    "determiners": [
+      "a", "an", "the", "this", "that", "these", "those", "my", "your", "his", "her", "its", "our",
+      "their", "some", "any", "no", "every", "each", "such", "what", "which", "one", "how"
+    ],
+    // Words looked past to find what a flat adverb follows ("going too quick": "going")
+    "modifiers": [ "too", "so", "very", "really", "rather", "quite", "pretty", "more", "most", "as", "less", "much", "far", "bit", "little", "not" ],
+    // A flat adverb followed by one of these is still at the end of its phrase ("ran fast to the door")
+    "followers": [
+      "and", "but", "or", "nor", "so", "yet", "then", "to", "into", "onto", "through", "from", "with",
+      "as", "than", "at", "on", "in", "across", "up", "down", "out", "away", "past", "round", "around",
+      "over", "off", "after", "before", "because", "when", "while", "until", "enough", "for", "along",
+      "behind", "toward", "towards", "back", "now", "again", "too"
+    ]
+  },
+
+  // Passive voice: a form of "to be", then (perhaps after an adverb or "not") a past participle:
+  // a word with one of the endings, or an irregular participle. notParticiples: words with the
+  // ending that aren't participles, or are nearly always adjectives ("was tired").
+  "passive": {
+    "beForms": [ "am", "is", "are", "was", "were", "be", "been", "being" ],
+    "between": [ "not", "never", "also", "just", "always", "often", "still", "already", "then", "being", "all", "both", "now", "usually", "sometimes", "soon" ],
+    "participleEndings": [ "ed" ],
+    "irregularParticiples": [
+      "arisen", "awoken", "beaten", "begun", "bent", "bet", "bitten", "bled", "blown", "born", "borne",
+      "bought", "bound", "bred", "broken", "brought", "built", "burnt", "burst", "cast", "caught", "chosen",
+      "clung", "cost", "crept", "cut", "dealt", "done", "drawn", "dreamt", "driven", "drunk", "dug",
+      "eaten", "fallen", "fed", "felt", "fought", "found", "fled", "flung", "flown", "forbidden", "forgiven",
+      "forgotten", "forsaken", "frozen", "given", "ground", "grown", "hung", "heard", "held", "hidden",
+      "hit", "hurt", "kept", "knelt", "known", "laid", "led", "leant", "learnt", "left", "lent", "let", "lit",
+      "lost", "made", "meant", "met", "mistaken", "overcome", "overtaken", "overthrown", "paid", "proven", "put",
+      "quit", "read", "rid", "ridden", "risen", "run", "rung", "said", "sawn", "seen", "sought", "sold", "sent",
+      "set", "sewn", "shaken", "shed", "shorn", "shot", "shown", "shrunk", "shut", "slain", "slid", "slung",
+      "smelt", "sold", "sown", "spent", "spilt", "spoilt", "spoken", "spread", "sprung", "spun", "stolen",
+      "struck", "stuck", "stung", "stridden", "strung", "striven", "sung", "sunk", "sworn", "swept", "swollen",
+      "swum", "taken", "taught", "thought", "thrown", "thrust", "told", "torn", "trodden", "undergone",
+      "understood", "undertaken", "undone", "upheld", "upset", "withdrawn", "withheld", "woken", "won", "worn",
+      "wound", "woven", "written", "wrung", "rewritten", "overseen", "outdone", "misled", "misunderstood"
+    ],
+    "notParticiples": [
+      "need", "bed", "red", "shed", "fed", "led", "wed", "sled", "seed", "speed", "breed", "deed", "feed",
+      "greed", "weed", "reed", "freed", "hundred", "thousand", "naked", "sacred", "wicked", "rugged", "ragged",
+      "jagged", "crooked", "beloved", "aged", "learned", "blessed", "dogged", "wretched", "kindred", "shred",
+      "sled", "embed", "infrared", "unprecedented", "biased", "talented", "skilled", "detailed", "advanced",
+      "tired", "interested", "bored", "excited", "worried", "scared", "frightened", "surprised", "married",
+      "pleased", "concerned", "used", "supposed", "ashamed", "afraid", "determined", "prepared", "convinced",
+      "delighted", "disappointed", "relieved", "amazed", "annoyed", "confused", "embarrassed", "exhausted",
+      "satisfied", "shocked", "terrified", "thrilled", "upset", "involved", "related", "located", "based",
+      "dressed", "armed", "engaged", "experienced", "qualified", "limited", "complicated", "sophisticated",
+      "united", "red-faced", "good-natured", "well-known", "assured", "closed", "opened", "finished", "gone", "done"
+    ]
+  },
+
+  // Words that commit to nothing; better a definite word or a figure
+  // Vague words for which Style Advice offers other words from the thesaurus: the synonyms of
+  // their three commonest meanings, common words only (in en_GB.al, or forms of them), and only
+  // if there are at least two. The others (could, might, several…) have no useful synonyms;
+  // good and better are left out because the thesaurus gives odd ones (cracking, sainted).
+  "vagueWithSynonyms": [ "stuff", "things", "nice", "bad", "poor", "excellent", "great", "large", "huge" ],
+
+  "vagueWords": [
+    "could", "might", "maybe", "perhaps", "somewhat", "fairly", "relatively", "various", "several",
+    "numerous", "considerable", "significant", "stuff", "things", "nice", "good", "bad", "poor",
+    "excellent", "great", "large", "huge", "better", "basically", "generally", "arguably", "kind of",
+    "sort of", "a bit", "a lot", "lots of", "in some way", "in a way"
+  ],
+
+  // Intensifiers: often weaker than a stronger word on its own
+  "intensifiers": [
+    "very", "really", "extremely", "incredibly", "totally", "absolutely", "completely", "utterly",
+    "terribly", "awfully", "truly", "highly", "deeply", "seriously", "literally", "quite", "rather",
+    "so much", "super", "such a"
+  ],
+
+  // "very X" → a word that says it alone (Documents/Instead of 'very'.txt and more)
+  "intensifierReplacements": {
+    "very bad": "terrible", "very big": "enormous", "very bright": "dazzling", "very busy": "swamped",
+    "very careful": "meticulous", "very clean": "spotless", "very clear": "obvious", "very cold": "freezing",
+    "very common": "commonplace", "very dark": "pitch-black", "very difficult": "arduous", "very dirty": "filthy",
+    "very dry": "parched", "very easy": "effortless", "very empty": "desolate", "very excited": "thrilled",
+    "very fast": "rapid", "very fat": "obese", "very funny": "hilarious", "very good": "excellent",
+    "very happy": "elated", "very hard": "gruelling", "very heavy": "leaden", "very hot": "scorching",
+    "very huge": "colossal", "very hungry": "starving", "very important": "crucial", "very interesting": "fascinating",
+    "very large": "huge", "very lazy": "indolent", "very little": "tiny", "very loud": "deafening",
+    "very many": "countless", "very nice": "delightful", "very noisy": "deafening", "very old": "ancient",
+    "very poor": "destitute", "very pretty": "beautiful", "very quick": "rapid", "very quiet": "silent",
+    "very rich": "wealthy", "very sad": "sorrowful", "very scared": "terrified", "very serious": "grave",
+    "very short": "brief", "very simple": "basic", "very skinny": "skeletal", "very slow": "sluggish",
+    "very small": "petite", "very smart": "intelligent", "very smelly": "pungent", "very smooth": "sleek",
+    "very soft": "downy", "very sorry": "apologetic", "very special": "exceptional", "very strong": "forceful",
+    "very stupid": "idiotic", "very sure": "certain", "very sweet": "thoughtful", "very talented": "gifted",
+    "very tall": "towering", "very tasty": "delicious", "very thirsty": "parched", "very tight": "constricting",
+    "very tiny": "minuscule", "very tired": "exhausted", "very ugly": "hideous", "very unhappy": "miserable",
+    "very upset": "distraught", "very warm": "hot", "very weak": "frail", "very wide": "expansive",
+    "very willing": "eager", "very windy": "blustery", "very wise": "sage", "very worried": "distressed",
+    "very angry": "furious", "very afraid": "terrified", "very beautiful": "stunning", "very boring": "tedious",
+    "very cheap": "inexpensive", "very clever": "brilliant", "very crowded": "packed", "very deep": "profound",
+    "very eager": "keen", "very fine": "exquisite", "very glad": "overjoyed", "very high": "towering",
+    "very long": "lengthy", "very often": "frequently", "very open": "transparent", "very painful": "agonising",
+    "very perfect": "perfect", "very powerful": "compelling", "very quickly": "rapidly", "very rude": "vulgar",
+    "very shiny": "gleaming", "very shy": "timid", "very thin": "slender", "very wet": "soaked",
+    "really good": "excellent", "really bad": "terrible", "really big": "enormous", "really small": "tiny"
+  },
+
+  // Fiction: words that tell the reader what a character perceived or felt, rather than showing it
+  "tellingWords": [
+    "felt", "feel", "feels", "feeling", "saw", "noticed", "realised", "realized", "realising", "realizing",
+    "knew", "wondered", "heard", "watched", "decided", "seemed", "thought", "considered", "wished",
+    "hoped", "sensed", "observed", "experienced", "could see", "could hear", "could feel", "began to",
+    "started to"
+  ],
+
+  // Wordy phrases → plainer ones
+  "wordyPhrases": {
+    "a large number of": "many", "a majority of": "most", "a number of": "some", "a sufficient amount of": "enough",
+    "a small number of": "a few", "absolutely essential": "essential", "accounted for by the fact that": "because",
+    "add up": "add", "advance planning": "planning", "along the lines of": "like", "an adequate number of": "enough",
+    "as a consequence of": "because of", "as a matter of fact": "in fact", "as a means of": "to",
+    "as a result of": "because of", "as of now": "now", "as to whether": "whether", "as well as": "and",
+    "at all times": "always", "at the present time": "now", "at this point in time": "now", "at that point in time": "then",
+    "at the time when": "when", "at this moment in time": "now", "basic fundamentals": "fundamentals",
+    "by means of": "by", "by virtue of": "by", "close proximity": "nearness", "come to a conclusion": "conclude", "come to an end": "end", "despite the fact that": "although", "due to the fact that": "because",
+    "during the course of": "during", "each and every": "every", "end result": "result", "exactly the same": "the same",
+    "final outcome": "outcome", "first and foremost": "first", "for the purpose of": "to", "for the reason that": "because",
+    "free gift": "gift", "future plans": "plans", "give consideration to": "consider", "has the ability to": "can",
+    "has the capacity to": "can", "have the ability to": "can", "in a timely manner": "promptly",
+    "in accordance with": "under", "in addition to": "besides", "in an effort to": "to", "in close proximity to": "near",
+    "in light of the fact that": "because", "in order to": "to", "in order that": "so", "in spite of the fact that": "although",
+    "in the near future": "soon", "in the event that": "if", "in the process of": "", "in view of the fact that": "because",
+    "is able to": "can", "it is clear that": "clearly", "it is important to note that": "", "it should be noted that": "",
+    "join together": "join", "last but not least": "finally", "new innovation": "innovation", "on a daily basis": "daily", "on a regular basis": "regularly",
+    "on the grounds that": "because", "on the occasion of": "when", "owing to the fact that": "because",
+    "past history": "history", "prior to": "before", "reason why": "reason", "refer back": "refer",
+    "repeat again": "repeat", "return back": "return", "subsequent to": "after", "take into consideration": "consider",
+    "the fact that": "that", "the majority of": "most", "the reason why is that": "because", "until such time as": "until",
+    "with reference to": "about", "with regard to": "about", "with respect to": "about", "with the exception of": "except",
+    "whether or not": "whether", "in the vicinity of": "near", "on account of": "because of", "is indicative of": "shows",
+    "in excess of": "more than", "a great deal of": "much", "at an early date": "soon", "in the absence of": "without",
+    "for the most part": "mostly", "in the majority of cases": "usually", "in most cases": "usually",
+    "with the result that": "so", "so as to": "to", "in terms of": "in", "on the part of": "by"
+  },
+
+  // Hidden verbs: a weak verb and a noun made from a stronger verb ("make a decision" → "decide").
+  // The weak verb, then perhaps a determiner and one more word, then the noun.
+  "hiddenVerbs": {
+    "weakVerbs": [
+      "make", "makes", "made", "making", "take", "takes", "took", "taken", "taking", "give", "gives", "gave",
+      "given", "giving", "perform", "performs", "performed", "performing", "conduct", "conducts", "conducted",
+      "conducting", "hold", "holds", "held", "holding", "offer", "offers", "offered", "offering", "reach",
+      "reaches", "reached", "reaching", "undertake", "undertakes", "undertook", "undertaken", "undertaking",
+      "provide", "provides", "provided", "providing", "have", "has", "had", "having", "carry", "carries",
+      "carried", "carrying", "do", "does", "did", "doing", "achieve", "achieves", "achieved", "effect",
+      "effects", "effected", "come", "comes", "came", "coming", "arrive", "arrives", "arrived", "put", "puts"
+    ],
+    "nouns": {
+      "decision": "decide", "analysis": "analyse", "review": "review", "adjustment": "adjust",
+      "explanation": "explain", "announcement": "announce", "discussion": "discuss", "assessment": "assess",
+      "recommendation": "recommend", "investigation": "investigate", "examination": "examine",
+      "evaluation": "evaluate", "suggestion": "suggest", "conclusion": "conclude", "agreement": "agree",
+      "improvement": "improve", "payment": "pay", "reduction": "reduce", "statement": "state",
+      "assumption": "assume", "attempt": "try", "choice": "choose", "comparison": "compare",
+      "contribution": "contribute", "correction": "correct", "description": "describe",
+      "determination": "determine", "distribution": "distribute", "estimate": "estimate",
+      "implementation": "implement", "inspection": "inspect", "installation": "install",
+      "measurement": "measure", "modification": "modify", "observation": "observe", "preparation": "prepare",
+      "presentation": "present", "reference": "refer", "replacement": "replace", "request": "request",
+      "revision": "revise", "selection": "select", "solution": "solve", "use": "use", "verification": "verify",
+      "application": "apply", "arrangement": "arrange", "calculation": "calculate", "commitment": "commit",
+      "complaint": "complain", "confirmation": "confirm", "consideration": "consider", "delivery": "deliver",
+      "demonstration": "demonstrate", "enquiry": "enquire", "inquiry": "inquire", "intervention": "intervene",
+      "introduction": "introduce", "judgement": "judge", "judgment": "judge", "objection": "object",
+      "prediction": "predict", "promise": "promise", "proposal": "propose", "provision": "provide",
+      "recovery": "recover", "response": "respond", "signature": "sign", "specification": "specify",
+      "summary": "summarise", "transition": "change", "approval": "approve", "allocation": "allocate",
+      "alteration": "alter", "appearance": "appear", "authorisation": "authorise", "authorization": "authorize",
+      "clarification": "clarify", "collaboration": "collaborate", "connection": "connect",
+      "consultation": "consult", "cooperation": "cooperate", "discovery": "discover", "identification": "identify",
+      "negotiation": "negotiate", "notification": "notify", "participation": "participate",
+      "registration": "register", "resolution": "resolve", "submission": "submit", "survey": "survey"
+    }
+  },
+
+  // Fiction: dialogue. Speech verbs are fine in a tag ("said", "asked"); the alternatives draw the
+  // eye away from what was said.
+  "speechVerbs": [ "said", "says", "say", "asked", "asks", "ask", "replied", "replies", "answered", "told", "tells" ],
+  "saidAlternatives": [
+    "barked", "asserted", "exclaimed", "declared", "announced", "retorted", "snapped", "snarled", "hissed",
+    "growled", "spat", "bellowed", "roared", "shrieked", "screamed", "yelled", "shouted", "cried", "wailed",
+    "sobbed", "whimpered", "whined", "moaned", "groaned", "sighed", "breathed", "gasped", "purred",
+    "cooed", "chirped", "trilled", "gushed", "chortled", "chuckled", "giggled", "laughed", "sneered",
+    "scoffed", "mocked", "teased", "quipped", "joked", "jested", "bragged", "boasted", "admitted",
+    "confessed", "conceded", "acknowledged", "affirmed", "averred", "avowed", "stated", "remarked",
+    "commented", "observed", "noted", "mentioned", "opined", "pontificated", "proclaimed", "pronounced",
+    "queried", "questioned", "enquired", "inquired", "interjected", "interrupted", "muttered", "mumbled",
+    "murmured", "whispered", "stammered", "stuttered", "blurted", "ejaculated", "expostulated",
+    "insisted", "demanded", "commanded", "ordered", "urged", "pleaded", "begged", "implored", "beseeched",
+    "warned", "cautioned", "threatened", "agreed", "argued", "countered", "objected", "protested",
+    "complained", "grumbled", "griped", "huffed", "humphed", "harrumphed", "intoned", "drawled", "lisped",
+    "squeaked", "squealed", "rasped", "croaked", "rumbled", "thundered", "boomed", "smirked", "grinned",
+    "smiled", "beamed", "frowned", "nodded", "shrugged", "winked", "grimaced", "scowled", "glared"
+  ],
+
+  // Words that are part of the language rather than the writer's choice: never counted as repeated
+  "repetitionIgnore": [ "said", "says", "asked", "mr", "mrs", "ms", "dr" ],
+
+  // Repetition: how near counts as "close" (in words), and the phrase lengths compared (in words)
+  "repetition": { "closeWords": 40, "minimumWordLength": 4, "phraseMinWords": 3, "phraseMaxWords": 6 },
+
+  // Sentence starts: a run of sentences starting the same way. Same word: count of window
+  // sentences in a row; -ing words; pronouns (he, she, they… as one).
+  "sentenceStarts": {
+    "sameWord": { "count": 3, "window": 4 },
+    "ingWord": { "count": 2, "window": 3 },
+    "pronoun": { "count": 4, "window": 5 },
+    "ingEnding": "ing",
+    "notIngWords": [
+      "nothing", "something", "anything", "everything", "during", "morning", "evening", "king", "thing",
+      "things", "spring", "string", "bring", "ring", "sing", "sting", "swing", "wing", "ceiling", "building",
+      "feeling", "meeting", "being", "according", "notwithstanding", "pending", "regarding", "including",
+      "concerning", "considering", "following", "darling", "duckling", "sibling", "pudding", "wedding",
+      "ping", "thing's", "nothing's", "something's"
+    ]
+  },
+
+  // Turning words into one form for comparing them ("walked", "walking" → "walk"): endings taken
+  // off in order (the first that fits, leaving at least minimumStem letters), then a final e is
+  // dropped and a doubled last letter made single (English).
+  "stemming": {
+    "minimumStem": 3,
+    "endings": [ [ "'s", "" ], [ "’s", "" ], [ "ies", "y" ], [ "ied", "y" ], [ "ing", "" ], [ "ed", "" ], [ "es", "" ], [ "s", "" ] ],
+    "keepEndings": [ "ss", "us", "is" ],
+    "dropFinalE": true,
+    "undouble": true
+  }
+}

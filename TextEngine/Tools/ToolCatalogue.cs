@@ -129,6 +129,8 @@ namespace ClipX2.TextEngine.Tools
             new ToolInfo("chSPE", "Spelling", Language, ToolKind.Interactive, null, "Spelling and grammar checker"),
             new ToolInfo("chGRA", "Spelling && Grammar", Language, ToolKind.Interactive, null, "Spelling and grammar checker"),
             new ToolInfo("chSTAT", "Statistics", Language, ToolKind.Interactive, null, "Document statistics: word count etc."),
+            new ToolInfo("chTHE", "Thesaurus", Language, ToolKind.Interactive, null, "Synonyms for the word at the cursor, in the same form (tied: knotted, bound), to put in its place"),
+            new ToolInfo("chStyle", "Style advice", Language, ToolKind.Interactive, null, "Faults of style a writer may not see: sticky sentences, adverbs, passives, repeated words and openings"),
 
             new ToolInfo("clpOPT", "Settings", ClipX, ToolKind.Interactive, null, "Options: fonts, spelling, dictionaries, grammar, warnings"),
             new ToolInfo("clpFIN", "Copy and close", ClipX, ToolKind.Interactive, null, "Put the text on the clipboard, ready to paste, and close ClipX (Alt+D)"),

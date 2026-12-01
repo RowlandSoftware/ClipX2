@@ -24,6 +24,7 @@ namespace ClipX2.UI.Panels
             radioChicago = new System.Windows.Forms.RadioButton();
             checkBoxCase = new System.Windows.Forms.CheckBox();
             checkBoxDuplicates = new System.Windows.Forms.CheckBox();
+            checkBoxIgnoreCase = new System.Windows.Forms.CheckBox();
             labelSampleTitle = new System.Windows.Forms.Label();
             labelSample = new System.Windows.Forms.Label();
             labelNote = new System.Windows.Forms.Label();
@@ -44,15 +45,17 @@ namespace ClipX2.UI.Panels
             tableLayout.Controls.Add(panelLetterRule, 0, 3);
             tableLayout.Controls.Add(checkBoxCase, 0, 4);
             tableLayout.Controls.Add(checkBoxDuplicates, 0, 5);
-            tableLayout.Controls.Add(labelSampleTitle, 0, 6);
-            tableLayout.Controls.Add(labelSample, 0, 7);
-            tableLayout.Controls.Add(labelNote, 0, 8);
-            tableLayout.Controls.Add(buttonApply, 1, 10);
+            tableLayout.Controls.Add(checkBoxIgnoreCase, 0, 6);
+            tableLayout.Controls.Add(labelSampleTitle, 0, 7);
+            tableLayout.Controls.Add(labelSample, 0, 8);
+            tableLayout.Controls.Add(labelNote, 0, 9);
+            tableLayout.Controls.Add(buttonApply, 1, 11);
             tableLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             tableLayout.Location = new System.Drawing.Point(0, 0);
             tableLayout.Name = "tableLayout";
             tableLayout.Padding = new System.Windows.Forms.Padding(2);
-            tableLayout.RowCount = 11;
+            tableLayout.RowCount = 12;
+            tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -149,13 +152,24 @@ namespace ClipX2.UI.Panels
             toolTip.SetToolTip(checkBoxDuplicates, "Repeated lines go; the first stays");
             checkBoxDuplicates.UseVisualStyleBackColor = true;
             //
+            // checkBoxIgnoreCase
+            //
+            checkBoxIgnoreCase.AutoSize = true;
+            tableLayout.SetColumnSpan(checkBoxIgnoreCase, 2);
+            checkBoxIgnoreCase.Margin = new System.Windows.Forms.Padding(20, 0, 3, 3);
+            checkBoxIgnoreCase.Name = "checkBoxIgnoreCase";
+            checkBoxIgnoreCase.TabIndex = 6;
+            checkBoxIgnoreCase.Text = "&Ignore case";
+            toolTip.SetToolTip(checkBoxIgnoreCase, "Lines that differ only in case (Apple, apple) count as duplicates; the first stays");
+            checkBoxIgnoreCase.UseVisualStyleBackColor = true;
+            //
             // labelSampleTitle
             //
             labelSampleTitle.AutoSize = true;
             tableLayout.SetColumnSpan(labelSampleTitle, 2);
             labelSampleTitle.Margin = new System.Windows.Forms.Padding(3, 9, 3, 3);
             labelSampleTitle.Name = "labelSampleTitle";
-            labelSampleTitle.TabIndex = 6;
+            labelSampleTitle.TabIndex = 7;
             labelSampleTitle.Text = "Sample:";
             //
             // labelSample
@@ -167,7 +181,7 @@ namespace ClipX2.UI.Panels
             labelSample.Dock = System.Windows.Forms.DockStyle.Fill;
             labelSample.Name = "labelSample";
             labelSample.Padding = new System.Windows.Forms.Padding(4);
-            labelSample.TabIndex = 7;
+            labelSample.TabIndex = 8;
             labelSample.Text = "Sample";
             //
             // labelNote
@@ -178,7 +192,7 @@ namespace ClipX2.UI.Panels
             labelNote.Margin = new System.Windows.Forms.Padding(3, 6, 3, 6);
             labelNote.MaximumSize = new System.Drawing.Size(233, 0);
             labelNote.Name = "labelNote";
-            labelNote.TabIndex = 8;
+            labelNote.TabIndex = 9;
             labelNote.Text = "Sorts the selected lines, or all. Blank lines go.";
             //
             // buttonApply
@@ -186,7 +200,7 @@ namespace ClipX2.UI.Panels
             buttonApply.Dock = System.Windows.Forms.DockStyle.Fill;
             buttonApply.Name = "buttonApply";
             buttonApply.Size = new System.Drawing.Size(113, 30);
-            buttonApply.TabIndex = 9;
+            buttonApply.TabIndex = 10;
             buttonApply.Text = "&Sort";
             buttonApply.UseVisualStyleBackColor = true;
             //
@@ -215,6 +229,7 @@ namespace ClipX2.UI.Panels
         private System.Windows.Forms.RadioButton radioChicago;
         private System.Windows.Forms.CheckBox checkBoxCase;
         private System.Windows.Forms.CheckBox checkBoxDuplicates;
+        private System.Windows.Forms.CheckBox checkBoxIgnoreCase;
         private System.Windows.Forms.Label labelSampleTitle;
         private System.Windows.Forms.Label labelSample;
         private System.Windows.Forms.Label labelNote;

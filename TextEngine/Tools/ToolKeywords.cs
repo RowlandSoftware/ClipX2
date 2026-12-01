@@ -66,6 +66,8 @@ namespace ClipX2.TextEngine.Tools
             ["chSPE"] = new[] { "spelling", "spell check", "spellcheck", "typos", "grammar", "proofread", "check spelling", "misspelt", "misspelled", "f7" },
             ["chGRA"] = new[] { "grammar", "spelling and grammar", "proofread" },
             ["chSTAT"] = new[] { "word count", "count words", "statistics", "stats", "characters", "readability", "length", "how long", "sentences", "fog index", "reading level" },
+            ["chTHE"] = new[] { "thesaurus", "synonym", "synonyms", "another word", "different word", "similar word", "word for", "alternative word", "opposite", "antonym", "wordnet" },
+            ["chStyle"] = new[] { "style", "writing style", "adverbs", "passive", "passive voice", "repetition", "repeated words", "sticky sentences", "glue words", "pronouns", "wordy", "cliches", "prose", "improve writing" },
 
             // Styles
             ["stFNT"] = new[] { "font", "typeface", "change font" },

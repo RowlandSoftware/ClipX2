@@ -256,7 +256,7 @@ namespace ClipX2.UI.Panels
             }
             SelectLanguage(_spell.Dictionary.Locale); // may differ from the setting if that dictionary has gone
 
-            int selStart = _box.SelectionStart, selLen = _box.SelectionLength;
+            int selStart = _box.TextSelectionStart, selLen = _box.TextSelectionLength;
             if (_issue != null && _box.HasMarker && selStart == _issue.Start && selLen == 0)
             {
                 FindFrom(_issue.End); // F7 on the issue being shown: skip it, same check
@@ -386,7 +386,7 @@ namespace ClipX2.UI.Panels
 
             // Caret to the word, scrolled into view, and the word highlighted (painted over the
             // text, not formatting: see ClipXRichTextBox.SetMarker)
-            _box.Select(issue.Start, 0);
+            _box.SelectText(issue.Start, 0);
             _box.ScrollToCaret();
             _box.SetMarker(issue.Start, issue.Length);
             HideDefinitions(); // they were for the last word's suggestions
@@ -471,7 +471,7 @@ namespace ClipX2.UI.Panels
             string text = _box.Text;
             if (_issue.End > text.Length || string.CompareOrdinal(text, _issue.Start, _issue.Word, 0, _issue.Length) != 0)
             {
-                FindFrom(_box.SelectionStart);
+                FindFrom(_box.TextSelectionStart);
                 return;
             }
             action();
@@ -747,7 +747,7 @@ namespace ClipX2.UI.Panels
             if (_spell != null && _spell.Dictionary.Locale == locale) return;
             // A check under way (even one waiting for grammar results) goes on in the new language
             bool checking = _checking;
-            int from = _issue?.Start ?? (checking ? _searchPos : _box.SelectionStart);
+            int from = _issue?.Start ?? (checking ? _searchPos : _box.TextSelectionStart);
             string kind = labelKind.Text;
             labelKind.Text = "Loading dictionary…";
             try { _spell = await _loader(locale); }

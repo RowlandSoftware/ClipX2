@@ -387,7 +387,7 @@ namespace ClipX2.UI
         private bool InPalette(ToolInfo t) => t.Tag switch
         {
             "clpOPT" or "clipxQSR" or "clpREF" or "clipxRPT" => false,
-            "chSTAT" or "chGRA" or "ccCYC" => false,
+            "chSTAT" or "chStyle" or "chTHE" or "chGRA" or "ccCYC" => false,
             "pbPBT" => _all.Any(b => b.Id != _button.Id),
             "edSRC" => false, // one Find and Replace (its "When the PowerButton runs" includes Find the next one); edSRC tasks from ClipX 1 still run
             _ => true,

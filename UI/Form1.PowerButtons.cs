@@ -67,14 +67,16 @@ namespace ClipX2
             if (b == null)
             {
                 _panels.Describe("New PowerButton", "Make a button that runs several tools one after another, each with its own options."
-                    + "\r\n\r\nRight-click beside the buttons to bring in ClipX 1's PowerButtons.");
+                    + "\r\n\r\nRight-click beside the buttons to bring in ClipX 1's PowerButtons.",
+                    statusText: "New PowerButton: a button that runs several tools one after another");
                 return;
             }
             int n = PowerButtons.IndexOf(b) + 1;
             string key = n >= 1 && n <= 9 ? $" (Alt+{n})" : "";
             string tasks = b.Tasks.Count == 0 ? "Not set up yet."
                 : string.Join(" → ", b.Tasks.Select(t => t.Name));
-            _panels.Describe(b.Name + key, tasks + "\r\n\r\nClick to run it; right-click to change it; drag to move it.");
+            _panels.Describe(b.Name + key, tasks + "\r\n\r\nClick to run it; right-click to change it; drag to move it.",
+                statusText: "PowerButton: " + b.Name + key); // a tool's panel is open: the status bar has room for the name only
         }
 
         /// <summary>Alt+1…Alt+9 run the first nine PowerButtons; Shift+Alt+1…9 change them. True if the key was one of these.</summary>

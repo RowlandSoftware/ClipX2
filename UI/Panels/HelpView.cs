@@ -13,8 +13,8 @@ namespace ClipX2.UI.Panels
         public HelpView()
         {
             Padding = new Padding(6);
-            _text = new Label { Dock = DockStyle.Fill, AutoSize = false, Text = Idle, ForeColor = SystemColors.GrayText };
-            _title = new Label { Dock = DockStyle.Top, AutoSize = false, Height = 28 };
+            _text = new Label { Dock = DockStyle.Fill, AutoSize = false, Text = Idle, ForeColor = SystemColors.GrayText, UseMnemonic = false }; // & as &: Name & Address
+            _title = new Label { Dock = DockStyle.Top, AutoSize = false, Height = 28, UseMnemonic = false };
             Controls.Add(_text);
             Controls.Add(_title);
         }

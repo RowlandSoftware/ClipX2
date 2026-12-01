@@ -180,8 +180,17 @@ public class ClipXRichTextBox : RichTextBox
     {
         _marks.Clear();
         _currentMark = -1;
+        int[] map = TextToStory(); // Text positions → the editor's, where a table puts them further on
         foreach (var m in marks)
-            if (m.Start >= 0 && m.Length > 0) _marks.Add(m);
+            if (m.Start >= 0 && m.Length > 0)
+            {
+                if (map == null) _marks.Add(m);
+                else if (m.Start + m.Length < map.Length)
+                {
+                    int s = map[m.Start];
+                    _marks.Add((s, map[m.Start + m.Length - 1] + 1 - s));
+                }
+            }
         Invalidate();
     }
 
@@ -227,7 +236,7 @@ public class ClipXRichTextBox : RichTextBox
     public void ScrollToShow(int position)
     {
         if (!IsHandleCreated) return;
-        position = Math.Max(0, Math.Min(position, TextLength));
+        position = Math.Max(0, Math.Min(EditorPosition(position), TextLength)); // given in Text positions
         int line = GetLineFromCharIndex(position);
         int first = (int)SendMessageInt(Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
         int last = GetLineFromCharIndex(GetCharIndexFromPosition(new Point(1, ClientSize.Height - 1)));
@@ -372,6 +381,7 @@ public class ClipXRichTextBox : RichTextBox
 
     protected override void OnTextChanged(EventArgs e)
     {
+        _hasTable = null; // look again when next asked
         ClearMarker(); // its position would be stale
         base.OnTextChanged(e);
         if (_bulkEditDepth > 0)
@@ -541,11 +551,11 @@ public class ClipXRichTextBox : RichTextBox
     /// </summary>
     public void ApplyCase(CaseMode mode)
     {
-        int selstart = SelectionStart;
-        int sellength = SelectionLength;
+        (int selstart, int sellength) = TextSelection();
         if (sellength == 0) return;
 
-        ReplaceSelection(SelectedText, CaseTransformer.Transform(Text, selstart, sellength, mode));
+        string text = Text;
+        ReplaceSelection(text.Substring(selstart, sellength), CaseTransformer.Transform(text, selstart, sellength, mode));
     }
 
     /// <summary>
@@ -556,7 +566,7 @@ public class ClipXRichTextBox : RichTextBox
     /// </summary>
     public void CycleCase()
     {
-        int selstart = SelectionStart, sellength = SelectionLength;
+        (int selstart, int sellength) = TextSelection();
         if (sellength == 0) return;
 
         string text = Text;
@@ -629,8 +639,31 @@ public class ClipXRichTextBox : RichTextBox
     /// <summary>Writes a same-length case change over the selection (keeping formatting in RTF mode) and reselects it.</summary>
     private void ReplaceSelection(string selected, string transformed)
     {
-        int selstart = SelectionStart, sellength = SelectionLength;
         if (selected == transformed) return;
+        int[] map = TextToStory();
+        if (map != null)
+        {
+            // A table: each changed stretch in its place (a case change never touches the table's marks)
+            (int editorStart, int editorEnd) = EditorSelection();
+            (int textStart, _) = TextSelection();
+            using (BeginBulkEdit())
+            using (BeginUndoGroup())
+            {
+                for (int i = 0; i < selected.Length; )
+                {
+                    if (selected[i] == transformed[i]) { i++; continue; }
+                    int j = i;
+                    while (j < selected.Length && selected[j] != transformed[j]) j++;
+                    int at = map[textStart + i];
+                    if (map[textStart + j - 1] - at == j - 1 - i) // all in one cell or paragraph
+                        ReplaceKeepingFormat(at, selected.Substring(i, j - i), transformed.Substring(i, j - i));
+                    i = j;
+                }
+                SelectEditor(editorStart, editorEnd);
+            }
+            return;
+        }
+        int selstart = SelectionStart, sellength = SelectionLength;
 
         bool isRtfMode = IsRtfModeGetter?.Invoke() ?? false;
         using (BeginBulkEdit())
@@ -667,6 +700,11 @@ public class ClipXRichTextBox : RichTextBox
     public void ApplyEdits(IReadOnlyList<TextEdit> edits)
     {
         if (edits == null || edits.Count == 0) return;
+        if (TextToStory() is int[] map) // a table: Text's positions are further on in the editor
+        {
+            edits = ToStory(edits, map);
+            if (edits.Count == 0) return;
+        }
 
         using (BeginBulkEdit())
         {
@@ -692,6 +730,275 @@ public class ClipXRichTextBox : RichTextBox
                     SelectedText = edits[k].Replacement;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// A table row in rich text: where it is in the editor's own text (TOM positions: the row's
+    /// start mark U+FFF9 to just after its end mark U+FFFB and paragraph mark) and its text as
+    /// plain text shows it, the cells separated by tabs.
+    /// </summary>
+    public sealed class TableRow
+    {
+        public int Start, End;
+        public string Text;
+    }
+
+    /// <summary>
+    /// The editor's own text (TOM positions): as <see cref="TextBoxBase.Text"/>, but with
+    /// paragraph marks as \r and, in a table, each row's marks (U+FFF9 and \r at its start, U+0007
+    /// after each cell, U+FFFB and \r at its end), where Text has only the cells, tabs between.
+    /// Null if TOM isn't available.
+    /// </summary>
+    public string StoryText()
+    {
+        ITextDocument doc = null;
+        try { doc = RichEditTom.GetDocument(this); } catch (Exception) { /* TOM not available */ }
+        if (doc == null) return null;
+        ITextRange all = doc.Range(0, 0);
+        try
+        {
+            all.SetRange(0, all.StoryLength);
+            return all.Text ?? "";
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(all);
+            Marshal.ReleaseComObject(doc);
+        }
+    }
+
+    /// <summary>
+    /// Where each position of <see cref="TextBoxBase.Text"/> is in the editor's own text (its
+    /// TOM positions, which selections and edits use), one more than Text's length; null when
+    /// they are the same (no table: plain text, and nearly all rich text). The tools work on Text;
+    /// with a table its marks put the editor's positions further on (<see cref="StoryText"/>).
+    /// </summary>
+    public int[] TextToStory()
+    {
+        if (!HasTable) return null;
+        string story = StoryText();
+        if (story == null || story.IndexOf('\uFFF9') < 0) return null;
+        string text = Text;
+        var map = new int[text.Length + 1];
+        int j = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            // Skip the table's marks that Text leaves out
+            while (j < story.Length && !(story[j] == c || (c == '\n' && story[j] == '\r') || (c == '\t' && story[j] == '\u0007'))) j++;
+            map[i] = Math.Min(j, story.Length);
+            j++;
+        }
+        map[text.Length] = Math.Min(j, story.Length);
+        return map;
+    }
+
+    private bool? _hasTable;
+
+    /// <summary>Whether the text has a table (rich text only); kept until the text changes.</summary>
+    [Browsable(false)]
+    public bool HasTable => _hasTable ??= (StoryText()?.IndexOf('\uFFF9') ?? -1) >= 0;
+
+    /// <summary>The selection's start in <see cref="TextBoxBase.Text"/> positions (with a table, SelectionStart isn't).</summary>
+    [Browsable(false)]
+    public int TextSelectionStart => TextSelection().Start;
+
+    /// <summary>The selection's length in <see cref="TextBoxBase.Text"/> positions (with a table, SelectionLength isn't).</summary>
+    [Browsable(false)]
+    public int TextSelectionLength => TextSelection().Length;
+
+    /// <summary>Whether a <see cref="TextBoxBase.Text"/> position is in a table row.</summary>
+    public bool InTableRow(int textPosition)
+    {
+        if (!HasTable) return false;
+        int at = EditorPosition(textPosition);
+        return Tables().Any(t => t.Any(r => at > r.Start && at < r.End));
+    }
+
+    /// <summary>Where a <see cref="TextBoxBase.Text"/> position is in the editor's own text (the same, without a table).</summary>
+    public int EditorPosition(int textPosition)
+    {
+        int[] map = TextToStory();
+        return map == null ? textPosition : map[Math.Max(0, Math.Min(textPosition, map.Length - 1))];
+    }
+
+    /// <summary>Edits by <see cref="TextBoxBase.Text"/> positions, in the editor's own (any that would break a table left out).</summary>
+    public List<TextEdit> ToEditorEdits(IReadOnlyList<TextEdit> edits)
+    {
+        int[] map = TextToStory();
+        return map == null ? edits.ToList() : ToStory(edits, map);
+    }
+
+    /// <summary>A Text position from an editor position (the first Text position at or after it).</summary>
+    private static int StoryToText(int[] map, int position)
+    {
+        int lo = 0, hi = map.Length - 1;
+        while (lo < hi) { int mid = (lo + hi) / 2; if (map[mid] < position) lo = mid + 1; else hi = mid; }
+        return lo;
+    }
+
+    /// <summary>
+    /// The selection in the editor's own positions (TOM). With a table WinForms' SelectionStart
+    /// and SelectionLength, and Select, don't match them (they reckon from Text), so code that
+    /// works on the editor's positions selects through these.
+    /// </summary>
+    public (int Start, int End) EditorSelection()
+    {
+        ITextDocument doc = null;
+        try { doc = RichEditTom.GetDocument(this); } catch (Exception) { /* TOM not available */ }
+        if (doc == null) return (SelectionStart, SelectionStart + SelectionLength);
+        ITextRange selection = doc.Selection;
+        try { return (selection.Start, selection.End); }
+        finally
+        {
+            Marshal.ReleaseComObject(selection);
+            Marshal.ReleaseComObject(doc);
+        }
+    }
+
+    /// <summary>Selects by the editor's own positions (TOM); see <see cref="EditorSelection"/>.</summary>
+    public void SelectEditor(int start, int end)
+    {
+        ITextDocument doc = null;
+        try { doc = RichEditTom.GetDocument(this); } catch (Exception) { /* TOM not available */ }
+        if (doc == null) { Select(start, Math.Max(0, end - start)); return; }
+        ITextRange selection = doc.Selection;
+        try { selection.SetRange(start, end); }
+        finally
+        {
+            Marshal.ReleaseComObject(selection);
+            Marshal.ReleaseComObject(doc);
+        }
+    }
+
+    /// <summary>The selection in <see cref="TextBoxBase.Text"/> positions (with a table, the editor's own differ).</summary>
+    public (int Start, int Length) TextSelection()
+    {
+        int[] map = TextToStory();
+        if (map == null) return (SelectionStart, SelectionLength);
+        (int start, int end) = EditorSelection();
+        int s = StoryToText(map, start), e = StoryToText(map, end);
+        return (s, Math.Max(0, e - s));
+    }
+
+    /// <summary>Selects by <see cref="TextBoxBase.Text"/> positions.</summary>
+    public void SelectText(int start, int length)
+    {
+        int[] map = TextToStory();
+        if (map == null) { Select(start, length); return; }
+        int s = map[Math.Max(0, Math.Min(start, map.Length - 1))];
+        int e = map[Math.Max(0, Math.Min(start + length, map.Length - 1))];
+        SelectEditor(s, Math.Max(s, e));
+    }
+
+    /// <summary>
+    /// Edits by <see cref="TextBoxBase.Text"/> positions turned into the editor's own (with a
+    /// table). An edit that would cross a table's cell or row marks, or put a tab or line break
+    /// into a cell, is left out: it would break the table.
+    /// </summary>
+    private List<TextEdit> ToStory(IReadOnlyList<TextEdit> edits, int[] map)
+    {
+        var rows = Tables().SelectMany(t => t).ToList();
+        bool InRow(int position) => rows.Any(r => position > r.Start && position < r.End);
+        var result = new List<TextEdit>();
+        foreach (TextEdit e in edits)
+        {
+            int start = map[Math.Min(e.Start, map.Length - 1)];
+            int end = start;
+            if (e.Length > 0)
+            {
+                int last = map[Math.Min(e.Start + e.Length - 1, map.Length - 1)];
+                if (last - start != e.Length - 1) continue; // across a table's marks
+                end = last + 1;
+                for (int i = e.Start; i < e.Start + e.Length; i++)
+                    if ((Text[i] == '\t' || Text[i] == '\n') && InRow(map[i])) { end = -1; break; } // a cell's or row's end
+                if (end < 0) continue;
+            }
+            if ((e.Replacement.IndexOf('\n') >= 0 || e.Replacement.IndexOf('\t') >= 0) && InRow(start)) continue;
+            result.Add(new TextEdit(start, end - start, e.Replacement));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The tables in the text, each a list of its rows, top to bottom (a table inside a cell is
+    /// part of its row). Empty if there are none (plain text never has any).
+    /// </summary>
+    public List<List<TableRow>> Tables()
+    {
+        var tables = new List<List<TableRow>>();
+        string s = StoryText();
+        if (s == null || s.IndexOf('\uFFF9') < 0) return tables;
+
+        List<TableRow> table = null;
+        int depth = 0, rowStart = -1, lastEnd = -1;
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (s[i] == '\uFFF9') { if (depth++ == 0) rowStart = i; }
+            else if (s[i] == '\uFFFB' && depth > 0 && --depth == 0)
+            {
+                int end = i + 1;
+                if (end < s.Length && s[end] == '\r') end++;
+                var text = new System.Text.StringBuilder();
+                foreach (char c in s.Substring(rowStart, end - rowStart))
+                {
+                    if (c == '\u0007') text.Append('\t');
+                    else if (c == '\r' || c == '\v') { if (text.Length > 0 && text[text.Length - 1] != '\t') text.Append(' '); }
+                    else if (c != '\uFFF9' && c != '\uFFFB') text.Append(c);
+                }
+                if (table == null || rowStart != lastEnd) tables.Add(table = new List<TableRow>()); // rows that don't touch: another table
+                table.Add(new TableRow { Start = rowStart, End = end, Text = text.ToString().TrimEnd('\t') });
+                lastEnd = end;
+            }
+        }
+        return tables;
+    }
+
+    /// <summary>
+    /// Rewrites consecutive table rows in a new order, each keeping its cells and formatting
+    /// (sorting a table). <paramref name="order"/> lists indexes into <paramref name="rows"/>; a
+    /// row left out goes. One Undo step.
+    /// </summary>
+    public void ReorderRows(IReadOnlyList<TableRow> rows, IReadOnlyList<int> order)
+    {
+        if (rows == null || rows.Count == 0 || order == null) return;
+        // RichEdit won't take rows inserted at a row's start inside a table (it puts them into
+        // that row), only after the table's last row. So the rows after the block go too: all of
+        // them are copied after the table, the block's in the new order, and the originals go.
+        List<TableRow> table = Tables().FirstOrDefault(t => t.Any(r => r.Start == rows[0].Start)) ?? rows.ToList();
+        int after = table.FindIndex(r => r.Start == rows[rows.Count - 1].Start) + 1;
+        var all = rows.ToList();
+        var allOrder = order.ToList();
+        for (int k = Math.Max(after, 1); k < table.Count; k++) { allOrder.Add(all.Count); all.Add(table[k]); }
+        rows = all;
+        order = allOrder;
+        int start = rows[0].Start, end = rows[rows.Count - 1].End;
+        using (BeginBulkEdit())
+        {
+            EditWithTom(doc =>
+            {
+                ITextRange r = doc.Range(end, end);
+                try
+                {
+                    // Copies in the new order after the table (whole rows: RichEdit keeps them a table), then the originals go
+                    int at = end;
+                    foreach (int i in order)
+                    {
+                        ITextRange source = doc.Range(rows[i].Start, rows[i].End);
+                        try
+                        {
+                            r.SetRange(at, at);
+                            r.FormattedText = source.FormattedText;
+                            at += rows[i].End - rows[i].Start;
+                        }
+                        finally { Marshal.ReleaseComObject(source); }
+                    }
+                    r.SetRange(start, end);
+                    r.Text = "";
+                }
+                finally { Marshal.ReleaseComObject(r); }
+            });
         }
     }
 

@@ -215,7 +215,7 @@ namespace ClipX2.TextEngine
         /// stops, quotes and brackets) by a space or the end, and not a decimal point, an initial
         /// ("J. Smith") or one of the common abbreviations.
         /// </summary>
-        private static bool EndsSentence(string text, int i, int end)
+        internal static bool EndsSentence(string text, int i, int end)
         {
             int j = i + 1;
             while (j < end && (".!?…\"'”’)]".IndexOf(text[j]) >= 0)) j++;

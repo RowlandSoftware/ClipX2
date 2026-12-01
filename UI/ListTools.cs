@@ -113,9 +113,9 @@ namespace ClipX2.UI
         /// </summary>
         public static string Here(ClipXRichTextBox box, Func<string> tool, Func<Line, string> onBlank = null, Action<Line> after = null)
         {
-            if (box.SelectionLength > 0) return tool();
+            if (box.TextSelectionLength > 0) return tool();
             string text = box.Text;
-            int caret = box.SelectionStart;
+            int caret = box.TextSelectionStart;
             Line line = ListFormatter.LinesIn(text, caret, caret)[0]; // an empty last line too
             int index = 0; // which line (by counting breaks: the line list leaves out an empty last line)
             for (int k = 0; k < line.Start; k++) if (text[k] == '\n') index++;
@@ -124,7 +124,7 @@ namespace ClipX2.UI
                 if (text.Substring(line.Start, line.Length).Trim().Length == 0)
                     return onBlank != null ? onBlank(line) : "Put the cursor in a paragraph, or select the lines (Ctrl+A: all of them)";
                 int fromEnd = line.End - caret;
-                box.Select(line.Start, line.Length);
+                box.SelectText(line.Start, line.Length);
                 string message = tool();
                 Line LineNow()
                 {
@@ -133,9 +133,9 @@ namespace ClipX2.UI
                     for (int n = 0; n < index && at < t.Length; at++) if (t[at] == '\n') n++;
                     return ListFormatter.LinesIn(t, Math.Min(at, t.Length), Math.Min(at, t.Length))[0];
                 }
-                if (after != null) { Line moved = LineNow(); box.Select(moved.Start, 0); after(moved); }
+                if (after != null) { Line moved = LineNow(); box.SelectText(moved.Start, 0); after(moved); }
                 Line done = LineNow();
-                box.Select(Math.Max(done.Start, done.End - fromEnd), 0);
+                box.SelectText(Math.Max(done.Start, done.End - fromEnd), 0);
                 return message;
             }
         }
@@ -169,10 +169,10 @@ namespace ClipX2.UI
         public static void ContinueNumbering(ClipXRichTextBox box, bool richText, NumberOptions o, Line line)
         {
             if (richText && NumbersAreLive(o)) return; // a live list numbers itself
-            int caret = box.SelectionStart;
+            int caret = box.TextSelectionStart;
             if (richText)
             {
-                box.Select(line.Start, 0);
+                box.SelectText(line.Start, 0);
                 RenumberTyped(box, o);
             }
             else
@@ -180,7 +180,7 @@ namespace ClipX2.UI
                 List<TextEdit> edits = ListFormatter.RenumberEdits(box.Text, line.Start, line.End, o);
                 if (edits.Count > 0) box.ApplyEdits(edits);
             }
-            box.Select(Math.Min(caret, box.TextLength), 0);
+            box.SelectText(Math.Min(caret, box.Text.Length), 0);
         }
 
         /// <summary>The line starting at (or containing) a position.</summary>
@@ -193,9 +193,9 @@ namespace ClipX2.UI
         /// <summary>An empty line's indentation replaced by a typed marker; the cursor after it.</summary>
         private static void TypeMarker(ClipXRichTextBox box, Line line, string marker)
         {
-            box.Select(line.Start, line.Length);
+            box.SelectText(line.Start, line.Length);
             box.SelectedText = marker;
-            box.Select(line.Start + marker.Length, 0);
+            box.SelectText(line.Start + marker.Length, 0);
         }
 
         /// <summary>
@@ -208,14 +208,14 @@ namespace ClipX2.UI
             level = Math.Min(level, MaxLevel);
             bool ok = box.EditDocument(doc =>
             {
-                if (line.Length > 0) ApplyEdits(doc, new List<TextEdit> { new TextEdit(line.Start, line.Length, "") });
+                if (line.Length > 0) ApplyEdits(box, doc, new List<TextEdit> { new TextEdit(line.Start, line.Length, "") });
                 if (line.Start > 0)
-                    SetParagraph(doc, line.Start - 1, p =>
+                    SetParagraph(box, doc, line.Start - 1, p =>
                     {
                         int type = p.ListType, lvl = p.ListLevelIndex;
                         if ((type & 0xFFFF) == (kind & 0xFFFF) && lvl == level) start = p.ListStart;
                     });
-                SetParagraph(doc, line.Start, p =>
+                SetParagraph(box, doc, line.Start, p =>
                 {
                     p.ListType = kind;
                     p.ListLevelIndex = level;
@@ -224,7 +224,7 @@ namespace ClipX2.UI
                     p.SetIndents(-Hang, LevelStep * (level + 1), 0f);
                 });
             });
-            if (ok) box.Select(line.Start, 0);
+            if (ok) box.SelectText(line.Start, 0);
             return ok;
         }
 
@@ -244,7 +244,7 @@ namespace ClipX2.UI
         public static bool RenumberTyped(ClipXRichTextBox box, NumberOptions defaults)
         {
             string text = box.Text;
-            int selStart = box.SelectionStart, selLength = box.SelectionLength;
+            int selStart = box.TextSelectionStart, selLength = box.TextSelectionLength;
             Dictionary<int, int> levels = ParagraphLevels(box);
             List<TextEdit> edits = ListFormatter.RenumberEdits(text, selStart, selStart + selLength, defaults,
                 start => levels.TryGetValue(start, out int l) ? l : 0);
@@ -254,7 +254,7 @@ namespace ClipX2.UI
                 box.ApplyEdits(edits);
                 int Moved(int position) => position + edits.Where(e => e.Start < position).Sum(e => e.Replacement.Length - e.Length);
                 int start = Moved(selStart), end = Moved(selStart + selLength);
-                box.Select(start, Math.Max(0, end - start));
+                box.SelectText(start, Math.Max(0, end - start));
             }
             return true;
         }
@@ -268,7 +268,7 @@ namespace ClipX2.UI
         public static bool TypedIndentToParagraph(ClipXRichTextBox box, NumberOptions o)
         {
             string text = box.Text;
-            int selStart = box.SelectionStart, selLength = box.SelectionLength;
+            int selStart = box.TextSelectionStart, selLength = box.TextSelectionLength;
             var lines = new List<(Line Line, int Indent, int Levels)>();
             foreach (Line line in ListFormatter.LinesIn(text, selStart, selStart + selLength))
             {
@@ -280,9 +280,9 @@ namespace ClipX2.UI
             var edits = lines.Select(l => new TextEdit(l.Line.Start, l.Indent, "")).ToList();
             box.EditDocument(doc =>
             {
-                ApplyEdits(doc, edits);
+                ApplyEdits(box, doc, edits);
                 foreach (var (line, _, levels) in lines)
-                    SetParagraph(doc, NewPosition(line.Start, edits), p =>
+                    SetParagraph(box, doc, NewPosition(line.Start, edits), p =>
                     {
                         if ((int)p.ListType != tomListNone || levels == 0) return;
                         float left = p.LeftIndent;
@@ -292,7 +292,7 @@ namespace ClipX2.UI
             });
             int Moved(int position) => position - edits.Where(e => e.Start < position).Sum(e => Math.Min(e.Length, position - e.Start));
             int start = Moved(selStart), end = Moved(selStart + selLength);
-            box.Select(start, Math.Max(0, end - start));
+            box.SelectText(start, Math.Max(0, end - start));
             return true;
         }
 
@@ -308,8 +308,8 @@ namespace ClipX2.UI
             if (doc == null) return result;
             try
             {
-                foreach (Line line in ListFormatter.LinesIn(box.Text, 0, box.TextLength))
-                    result[line.Start] = ExistingLevel(doc, line.Start);
+                foreach (Line line in ListFormatter.LinesIn(box.Text, 0, box.Text.Length))
+                    result[line.Start] = ExistingLevel(box, doc, line.Start);
             }
             catch (Exception) { result.Clear(); }
             finally { Marshal.ReleaseComObject(doc); }
@@ -337,7 +337,7 @@ namespace ClipX2.UI
         {
             string text = box.Text;
             var (from, to) = Scope(box);
-            bool hadSelection = box.SelectionLength > 0;
+            bool hadSelection = box.TextSelectionLength > 0;
             List<Line> lines = ListFormatter.LinesIn(text, from, to);
             List<TextEdit> edits = typedEdits(text, from, to);
 
@@ -351,7 +351,7 @@ namespace ClipX2.UI
                     foreach (Line line in lines)
                     {
                         int kind = -1, level = 0;
-                        SetParagraph(doc, line.Start, p => { kind = (int)p.ListType & 0xFFFF; level = Math.Max(0, (int)p.ListLevelIndex); });
+                        SetParagraph(box, doc, line.Start, p => { kind = (int)p.ListType & 0xFFFF; level = Math.Max(0, (int)p.ListLevelIndex); });
                         if (kind == tomListNone || IsBulletKind(kind) != bullets) continue;
                         live.Add((line, level));
                     }
@@ -362,9 +362,9 @@ namespace ClipX2.UI
                         if (level > 0 && line.Length > 0) edits.Add(new TextEdit(line.Start, 0, ListFormatter.Indent(level, tab, padChars)));
                     edits.Sort((a, b) => a.Start.CompareTo(b.Start));
 
-                    ApplyEdits(doc, edits);
+                    ApplyEdits(box, doc, edits);
                     foreach (var (line, _) in live)
-                        SetParagraph(doc, NewPosition(line.Start, edits), p =>
+                        SetParagraph(box, doc, NewPosition(line.Start, edits), p =>
                         {
                             p.ListType = tomListNone;
                             p.SetIndents(0f, 0f, 0f);
@@ -393,7 +393,7 @@ namespace ClipX2.UI
 
         /// <summary>The selection, or the whole text if nothing is selected.</summary>
         private static (int From, int To) Scope(ClipXRichTextBox box) =>
-            box.SelectionLength > 0 ? (box.SelectionStart, box.SelectionStart + box.SelectionLength) : (0, box.TextLength);
+            box.TextSelectionLength > 0 ? (box.TextSelectionStart, box.TextSelectionStart + box.TextSelectionLength) : (0, box.Text.Length);
 
         /// <summary>
         /// Numbers down the levels: from the style chosen, through 1 → a → i → I → A and round
@@ -426,16 +426,16 @@ namespace ClipX2.UI
         /// </param>
         private static void Typed(ClipXRichTextBox box, bool richText, List<TextEdit> edits, int from, int to, Func<int, int> paragraphLevel = null)
         {
-            bool hadSelection = box.SelectionLength > 0;
+            bool hadSelection = box.TextSelectionLength > 0;
             List<Line> lines = ListFormatter.LinesIn(box.Text, from, to);
             if (!richText || !box.EditDocument(doc =>
                 {
-                    ApplyEdits(doc, edits);
+                    ApplyEdits(box, doc, edits);
                     foreach (Line line in lines)
                     {
                         bool numbered = paragraphLevel != null && edits.Exists(e => e.Start >= line.Start && e.Start <= line.End);
                         int level = paragraphLevel?.Invoke(line.Start) ?? 0;
-                        SetParagraph(doc, NewPosition(line.Start, edits), p =>
+                        SetParagraph(box, doc, NewPosition(line.Start, edits), p =>
                         {
                             if ((int)p.ListType != tomListNone) p.ListType = tomListNone;
                             if (numbered) p.SetIndents(0f, LevelStep * level, 0f);
@@ -458,7 +458,7 @@ namespace ClipX2.UI
         {
             string text = box.Text;
             var (from, to) = Scope(box);
-            bool hadSelection = box.SelectionLength > 0;
+            bool hadSelection = box.TextSelectionLength > 0;
             List<Line> lines = ListFormatter.LinesIn(text, from, to);
             var levels = new int[lines.Count];
             var edits = new List<TextEdit>();
@@ -474,12 +474,12 @@ namespace ClipX2.UI
                     blank[i] = indent == line.Length;
                     if (blank[i]) continue;
                     int level = ListFormatter.Level(text, line, tab, padChars);
-                    if (indent == 0) level = Math.Max(level, ExistingLevel(doc, line.Start)); // already in a list, or indented as a paragraph
+                    if (indent == 0) level = Math.Max(level, ExistingLevel(box, doc, line.Start)); // already in a list, or indented as a paragraph
                     levels[i] = level;
                     int old = markerLength(text, line.Start + indent, line.End);
                     if (indent + old > 0) edits.Add(new TextEdit(line.Start, indent + old, ""));
                 }
-                ApplyEdits(doc, edits);
+                ApplyEdits(box, doc, edits);
 
                 // A blank line between numbered items would end the list (the editor restarts the
                 // numbering after any paragraph that isn't an item), so it becomes an item without a
@@ -500,7 +500,7 @@ namespace ClipX2.UI
                 {
                     if (itemKind[i] == 0) continue;
                     int level = levels[i], kind = itemKind[i];
-                    SetParagraph(doc, NewPosition(lines[i].Start, edits), p =>
+                    SetParagraph(box, doc, NewPosition(lines[i].Start, edits), p =>
                     {
                         p.ListType = kind;
                         p.ListLevelIndex = level;
@@ -516,10 +516,10 @@ namespace ClipX2.UI
         /// The level a paragraph already has: its live list's level, or else its paragraph indent
         /// (each half inch a level, as Increase indent sets it). 0 if neither.
         /// </summary>
-        private static int ExistingLevel(ITextDocument doc, int position)
+        private static int ExistingLevel(ClipXRichTextBox box, ITextDocument doc, int position)
         {
             int level = 0;
-            SetParagraph(doc, position, p =>
+            SetParagraph(box, doc, position, p =>
             {
                 if ((int)p.ListType != tomListNone) level = Math.Max(0, (int)p.ListLevelIndex);
                 else
@@ -556,7 +556,7 @@ namespace ClipX2.UI
         /// </summary>
         public static (int Moved, bool AnyItems) ChangeListLevel(ClipXRichTextBox box, int delta, BulletOptions bullets)
         {
-            int selStart = box.SelectionStart, selLength = box.SelectionLength;
+            int selStart = box.TextSelectionStart, selLength = box.TextSelectionLength;
             string text = box.Text;
             List<Line> all = ListFormatter.LinesIn(text, 0, text.Length);
             List<Line> lines = ListFormatter.LinesIn(text, selStart, selStart + selLength);
@@ -577,7 +577,7 @@ namespace ClipX2.UI
                             for (int i = index + step; i >= 0 && i < all.Count; i += step)
                             {
                                 int type = 0, lvl = 0, start = 0;
-                                SetParagraph(doc, all[i].Start, p => { type = p.ListType; lvl = p.ListLevelIndex; start = p.ListStart; });
+                                SetParagraph(box, doc, all[i].Start, p => { type = p.ListType; lvl = p.ListLevelIndex; start = p.ListStart; });
                                 if ((type & 0xFFFF) == tomListNone) break; // the list ends
                                 if (lvl == level) return start;
                                 if (lvl < level && level > 0) break;       // a sub-list starts again under each item
@@ -588,7 +588,7 @@ namespace ClipX2.UI
                     foreach (Line line in lines)
                     {
                         int index = all.FindIndex(l => l.Start == line.Start);
-                        SetParagraph(doc, line.Start, p =>
+                        SetParagraph(box, doc, line.Start, p =>
                         {
                             int type = p.ListType;
                             int kind = type & 0xFFFF, flags = type & ~0xFFFF;
@@ -615,7 +615,7 @@ namespace ClipX2.UI
                         });
                     }
                 });
-                box.Select(selStart, selLength);
+                box.SelectText(selStart, selLength);
             }
             return (moved, any);
         }
@@ -623,9 +623,13 @@ namespace ClipX2.UI
 
         /************ TOM helpers ************/
 
-        /// <summary>Applies text edits (in text order, positions in the original) from last to first.</summary>
-        private static void ApplyEdits(ITextDocument doc, List<TextEdit> edits)
+        /// <summary>
+        /// Applies text edits (in text order, positions in the original Text) from last to first;
+        /// with a table, at the editor's own positions (its row and cell marks aren't in Text).
+        /// </summary>
+        private static void ApplyEdits(ClipXRichTextBox box, ITextDocument doc, List<TextEdit> edits)
         {
+            edits = box.ToEditorEdits(edits);
             ITextRange range = doc.Range(0, 0);
             try
             {
@@ -639,8 +643,9 @@ namespace ClipX2.UI
         }
 
         /// <summary>Runs <paramref name="change"/> on the paragraph format (ITextPara) of the paragraph at <paramref name="position"/>.</summary>
-        private static void SetParagraph(ITextDocument doc, int position, Action<dynamic> change)
+        private static void SetParagraph(ClipXRichTextBox box, ITextDocument doc, int position, Action<dynamic> change)
         {
+            position = box.EditorPosition(position); // given in Text positions
             ITextRange range = doc.Range(position, position);
             object para = null;
             try
@@ -671,8 +676,8 @@ namespace ClipX2.UI
             if (lines.Count == 0) return true;
             int start = lines[0].Start;
             int end = lines[lines.Count - 1].End + edits.Sum(e => e.Replacement.Length - e.Length);
-            if (hadSelection) box.Select(start, Math.Max(0, end - start));
-            else box.Select(Math.Min(box.SelectionStart, box.TextLength), 0);
+            if (hadSelection) box.SelectText(start, Math.Max(0, end - start));
+            else box.SelectText(Math.Min(box.TextSelectionStart, box.Text.Length), 0);
             return true;
         }
     }

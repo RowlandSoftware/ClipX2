@@ -23,9 +23,9 @@ namespace ClipX2.UI
             TextFinder f = TextFinder.Create(task.Find, task.Replace ?? "", task.Search ?? new SearchOptions());
             if (f.IsEmpty) return ("Nothing to find", false);
             string text = box.Text;
-            bool inSelection = task.InSelection && box.SelectionLength > 0;
-            int start = inSelection ? box.SelectionStart : 0;
-            int end = inSelection ? box.SelectionStart + box.SelectionLength : -1;
+            bool inSelection = task.InSelection && box.TextSelectionLength > 0;
+            int start = inSelection ? box.TextSelectionStart : 0;
+            int end = inSelection ? box.TextSelectionStart + box.TextSelectionLength : -1;
             string where = inSelection ? " in the selection" : "";
 
             switch (task.Action)
@@ -34,11 +34,11 @@ namespace ClipX2.UI
                 {
                     List<TextEdit> edits = f.ReplaceAll(text, start, end);
                     if (edits.Count == 0) return ("Not found" + where, false);
-                    int selStart = box.SelectionStart;
+                    int selStart = box.TextSelectionStart;
                     box.ApplyEdits(edits);
                     int Moved(int position) => position + edits.Where(e => e.Start + e.Length <= position).Sum(e => e.Replacement.Length - e.Length);
-                    if (inSelection) box.Select(start, Moved(end) - start);
-                    else box.Select(Moved(selStart), 0);
+                    if (inSelection) box.SelectText(start, Moved(end) - start);
+                    else box.SelectText(Moved(selStart), 0);
                     return ((edits.Count == 1 ? "Replaced 1" : $"Replaced {edits.Count:N0}") + where, true);
                 }
                 case FindAction.FindAll:
@@ -52,18 +52,18 @@ namespace ClipX2.UI
                 {
                     bool forward = !task.Backwards;
                     int from = task.FromStart ? (forward ? 0 : text.Length)
-                        : forward ? box.SelectionStart + box.SelectionLength : box.SelectionStart;
+                        : forward ? box.TextSelectionStart + box.TextSelectionLength : box.TextSelectionStart;
                     SearchMatch? m = f.Find(text, from, forward);
                     if (m == null) return ("Not found", false);
                     if (task.Action == FindAction.FindNext)
                     {
-                        box.Select(m.Value.Start, m.Value.Length);
+                        box.SelectText(m.Value.Start, m.Value.Length);
                         box.ScrollToCaret();
                         return ("Found", true);
                     }
                     string replacement = f.ReplacementFor(text, m.Value);
                     box.ApplyEdits(new[] { new TextEdit(m.Value.Start, m.Value.Length, replacement) });
-                    box.Select(m.Value.Start + replacement.Length, 0);
+                    box.SelectText(m.Value.Start + replacement.Length, 0);
                     return ("Replaced 1", true);
                 }
             }

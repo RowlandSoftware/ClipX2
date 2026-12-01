@@ -1,0 +1,12 @@
+en_US.hyph.dic: American English hyphenation patterns, used by ClipX 2's word wrap (Hyphenate)
+and Statistics. It is LibreOffice's hyph_en_US.dic, unchanged except for its file name.
+
+Source: https://github.com/LibreOffice/dictionaries/tree/master/en (hyph_en_US.dic and
+README_hyph_en_US.txt, which gives the full copyright and licence text).
+
+Based on the plain TeX hyphenation table (hyphen.tex) and the TUGboat hyphenation exception
+log (tb0hyf.tex, copyright 2007 TeX Users Group), converted for OpenOffice.org/LibreOffice by
+László Németh; originally distributed with the Hyphen hyphenation library.
+Licence: BSD-style; copying and redistribution are permitted with the copyright and licence
+information (see README_hyph_en_US.txt at the source above, which also gives the licences of
+hyphen.tex and of the TeX Users Group's exception list).

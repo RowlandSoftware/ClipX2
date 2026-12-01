@@ -18,7 +18,7 @@ namespace ClipX2.UI.Panels
         private bool _oldHideSelection;
 
         private const string SampleText =
-            "ClipX tidies text copied from one program before you paste it into another, a line at a time or all at once.";
+            "ClipX tidies text copied from one program before you paste it into another, straightening inconsistent punctuation and extraordinarily long lines, a line at a time or all at once.";
 
         public WordWrapPanel()
         {
@@ -27,6 +27,7 @@ namespace ClipX2.UI.Panels
             checkBoxHanging.CheckedChanged += (s, e) => OptionsChanged();
             radioTab.CheckedChanged += (s, e) => OptionsChanged();
             checkBoxJustify.CheckedChanged += (s, e) => OptionsChanged();
+            checkBoxHyphenate.CheckedChanged += (s, e) => OptionsChanged();
             buttonApply.Click += (s, e) => Apply();
         }
 
@@ -76,6 +77,7 @@ namespace ClipX2.UI.Panels
             radioTab.Checked = o.Tab;
             radioSpaces.Checked = !o.Tab;
             checkBoxJustify.Checked = o.Justify;
+            checkBoxHyphenate.Checked = o.Hyphenate;
             _loading = false;
             OptionsChanged();
         }
@@ -86,6 +88,7 @@ namespace ClipX2.UI.Panels
             Hanging = checkBoxHanging.Checked,
             Tab = radioTab.Checked,
             Justify = checkBoxJustify.Checked,
+            Hyphenate = checkBoxHyphenate.Checked,
         };
 
         private void OptionsChanged()
@@ -94,15 +97,17 @@ namespace ClipX2.UI.Panels
             radioTab.Enabled = radioSpaces.Enabled = checkBoxHanging.Checked;
             WordWrapOptions o = Options();
             // The sample at a third of the width, so it shows a few lines in the panel
-            var sample = new WordWrapOptions { Width = Math.Max(12, o.Width / 3), Hanging = o.Hanging, Tab = o.Tab, Justify = o.Justify };
-            string wrapped = ListFormatter.Apply(SampleText, LineFormatter.WordWrap(SampleText, 0, SampleText.Length, sample, "\r\n"));
+            var sample = new WordWrapOptions { Width = Math.Max(12, o.Width / 3), Hanging = o.Hanging, Tab = o.Tab, Justify = o.Justify, Hyphenate = o.Hyphenate };
+            var hyphenator = o.Hyphenate ? FormatTools.WordWrapHyphenator() : null;
+            string wrapped = ListFormatter.Apply(SampleText, LineFormatter.WordWrap(SampleText, 0, SampleText.Length, sample, "\r\n", hyphenator));
             textBoxSample.Text = wrapped.Replace("\t", "        ");
             labelSampleNote.Text = $"Sample (at {sample.Width} characters):";
             bool rich = _isRichText?.Invoke() ?? false;
             buttonApply.Enabled = !rich;
             labelNote.Text = rich
                 ? "Plain text only: rich text wraps to the window."
-                : "Each line is a paragraph: use Paragraph first to rejoin text that is already wrapped.";
+                : "Each line is a paragraph: use Paragraph first to rejoin text that is already wrapped."
+                  + (o.Hyphenate && hyphenator == null ? $" No hyphenation patterns for {FormatTools.SpellingLanguage}: download its dictionary in Settings to hyphenate." : "");
         }
 
         private void Apply()

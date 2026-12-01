@@ -39,6 +39,9 @@ namespace ClipX2.TextEngine
 
         /// <summary>Lines the same as one already there (indentation and runs of spaces aside) go; the first stays.</summary>
         public bool RemoveDuplicates { get; set; }
+
+        /// <summary>With <see cref="RemoveDuplicates"/>: lines that differ only in case count as the same (Apple, apple).</summary>
+        public bool DuplicatesIgnoreCase { get; set; }
     }
 
     /// <summary>The letter-by-letter interpretations of NISO TR03-1999 (Figure 2).</summary>
@@ -97,16 +100,17 @@ namespace ClipX2.TextEngine
 
         /// <summary>
         /// The new order; with <paramref name="removeDuplicates"/>, a line the same as one already
-        /// kept is left out too (the same text, indentation and runs of spaces aside; the first
-        /// of them, in the text's order, stays). <paramref name="duplicates"/>: how many went.
+        /// kept is left out too (the same text, indentation and runs of spaces aside; with
+        /// <paramref name="ignoreCase"/>, case aside too): the first of them, in the text's order,
+        /// stays. <paramref name="duplicates"/>: how many went.
         /// </summary>
-        public static int[] Order(string text, IReadOnlyList<Line> lines, IComparer<string> comparer, bool removeDuplicates, out int duplicates)
+        public static int[] Order(string text, IReadOnlyList<Line> lines, IComparer<string> comparer, bool removeDuplicates, out int duplicates, bool ignoreCase = false)
         {
             IEnumerable<int> kept = Enumerable.Range(0, lines.Count).Where(i => !IsBlank(text, lines[i]));
             duplicates = 0;
             if (removeDuplicates)
             {
-                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var seen = new HashSet<string>(ignoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
                 var unique = new List<int>();
                 foreach (int i in kept)
                 {
@@ -408,8 +412,11 @@ namespace ClipX2.TextEngine
         public static List<TextEdit> Sort(string text, int from, int to, SortKind kind, object options = null)
         {
             List<Line> lines = Scope(text, from, to);
-            return Reorder(text, lines, Order(text, lines, Comparer(kind, null, options), RemovesDuplicates(options), out _));
+            return Reorder(text, lines, Order(text, lines, Comparer(kind, null, options), RemovesDuplicates(options), out _, DuplicatesIgnoreCase(options)));
         }
+
+        /// <summary>Whether duplicates that differ only in case go too.</summary>
+        public static bool DuplicatesIgnoreCase(object options) => options is AlphaSortOptions { DuplicatesIgnoreCase: true };
 
         /// <summary>Whether a sort's options ask for duplicate lines to go.</summary>
         public static bool RemovesDuplicates(object options) =>

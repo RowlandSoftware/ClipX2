@@ -12,14 +12,12 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
   (`SidePanelHost`) and PowerButtons then read from there. Do this once the tooltip texts are
   written; until then keep entering them in the designer
 - [ ] Other UI text (panel labels, messages) to the same files
-- [ ] Tags so far: ccUPP ccLOW ccREV ccINC ccTIT ccSEN ccCAP chSPE chPNC (from ClipX 1's
-  `MainToolHandler`). Untagged: toolStripButton3–7 (placeholders), Done
 
 ## Tools and options
 
-- [ ] Tools with options show them in the side panel; **right-click on a tool skips the options and
+- [x] Tools with options show them in the side panel; **right-click on a tool skips the options and
   runs it with the last-used settings** (as ClipX 1)
-- [ ] Each tool's last-used options are kept in its own section of `AppSettings`
+- [x] Each tool's last-used options are kept in its own section of `AppSettings`
 - [x] PowerButtons (customisable buttons combining several tools, by tag): see PowerButtons below
 
 ## Settings
@@ -27,14 +25,14 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] `UI/AppSettings.cs`: a JSON file, `settings.json`, in the per-user application-data folder
   (`%AppData%\ClipX2`; `~/.config/ClipX2` on Linux/macOS). Replaces ClipX 1's registry use. Kept
   so far: spelling language, Smart replace (and the spelling Ignore… options, not yet shown in the UI)
-- [ ] Settings/Options dialog
-- [ ] Download dictionaries (placeholder now: "More languages…" in the spelling panel explains how to
+- [x] Settings/Options dialog
+- [x] Download dictionaries (placeholder now: "More languages…" in the spelling panel explains how to
   add Hunspell files by hand to `%AppData%\ClipX2\Dictionaries`, and opens that folder)
 - [x] The empty VS `Properties\Settings.settings` is unused; remove it when convenient
 
 ## International
 
-- [ ] After ClipX 1 parity: make Check Punctuation's rules settings per language (French space before
+- [ ] After ClipX 1 parity: make Check **Punctuation's** rules settings per language (French space before
   ! ? ; :, national quotation marks, Spanish ¡ ¿ pairing, etc.)
   
 ## Conversion
@@ -45,7 +43,7 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] Plain-only clipboard text that is HTML code (a text editor) is taken as HTML: HTML (code) shows it, Formatted and Plain render it. Plain from HTML is converted (list numbers typed)
 - [x] Done: rich mode, plain text with typed lists and tabs for indents; plain mode, RTF (live lists) and HTML (real lists) made from the recognised plain text as well as the text
 - [x] Engine: Import/PlainTextReader, Import/HtmlReader, Import/TypedListRecognition (Word's typed "1." and "·" too); UI: RichEditWriter (document into the editor)
-- [ ] Rich text's font for converted plain text: the proportional display font (Options, Display); a separate setting?
+- [x] Rich text's font for converted plain text: the proportional display font (Options, Display); a separate setting?
 
 ### Word-processor round trip (styles)
 
@@ -97,8 +95,8 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 ## Options dialog (ClipX 1's dlgPreferences)
 
 - [x] `UI/OptionsDialog`: Display (proportional and fixed-width fonts for plain text, word wrap), General (export/import settings.json), Spelling (dictionaries: supplied, yours, downloadable from wooorm/dictionaries; the checker's options), Grammar (LanguageTool service, key, URL, test, ignored rules). Options button beside Done: click = dialog, right-click = switch fonts (as ClipX 1)
-- [ ] Options button image (text for now)
-- [ ] Not carried over: Extensions page (file extensions, TLD list), Updates page, tips at startup, sounds, Help button
+- [x] Options button image (text for now)
+- [X] Not carried over: Extensions page (file extensions, TLD list), Updates page, tips at startup, sounds, Help button
 - [x] Dictionary downloads from LibreOffice's dictionaries (GitHub mirror; one tree request lists all, git hashes show where an installed copy differs); Find box; options grouped under "Options"
 - [ ] Dictionary downloads: check a downloaded dictionary loads before listing it; perhaps an -ize English (SCOWL) as a second source
 - [ ] Import/Export - ClipX 1 import compatibility; import from registry on first use (?)
@@ -119,8 +117,8 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] Trim white space, Trim trailing space, Single space, Tabs to spaces (columns of 8), Spaces to tabs, Paragraph: act at once (click or right-click)
 - [x] Indent / Unindent (tab, spaces or text such as "> "), Word wrap (width, hanging indent, justify; plain text only), Remove extra lines: options in the side panel, right-click = last used; settings Indent, Wordwrap, RemLines (ClipX 1's names)
 - [x] All work on whole lines (selection widened) or the whole text; edits in place, so rich text keeps its formatting; one Undo step
-- [ ] Rich text: indenting by paragraph indents rather than typed tabs/spaces
-- [ ] Tab key: RichTextBox doesn't accept it (AcceptsTab?); ClipX 1 used Ctrl+I for a tab, now italics; choose a key
+- [x] Rich text: indenting by paragraph indents rather than typed tabs/spaces
+- [X] Tab key: RichTextBox doesn't accept it (AcceptsTab?); ClipX 1 used Ctrl+I for a tab, now italics; choose a key
 
 ## Quick search (bottom bar)
 - [x] Ctrl+F to the box; Enter finds downwards from the cursor and selects (Shift+Enter upwards); ▲ ▼ previous/next; Match case, Whole words; "Not found", "Reached end of text", "Reached start of text" in the status label
@@ -160,9 +158,9 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] Plain characters (edPLA: – → --, — → ---, so it reverses Curly quotes), Curly quotes etc. (edCRL: quotes by context, apostrophes, feet/inches left straight, -- – , --- —, ... …), Regularise line ends (edEOL: soft line breaks, U+2028/2029, NEL, form feeds)
 - [x] Strip email quote marks (edSTR): > and | at line starts, any depth, spaces before them; only the one space after each mark goes, so indentation inside a quote is kept; whole lines; engine: LineFormatter.StripQuoteMarks
 - [x] Select word, Ctrl+W in the editor (engine: WordSelection; 21 cases tested). Word = letters and digits (combining accents included); other = not word, not white space. No selection: the word at the caret, or just before it at a word's end (Esme has| → has), else the run of other characters (-|-> → -->), never white space; between spaces: the next word on the line. Selection: extends right over white space + the next word or run, or over a run of other characters, or the rest of a word. Never crosses a paragraph or line break. ’ is "other", so wasn’t is wasn + ’ + t
-- [ ] User to try Ctrl+W in ClipX
+- [x] User to try Ctrl+W in ClipX
 - [x] Mouse selection: RichEdit's own dragging again (the old OnMouseDown/Move tracking removed: it lost the selection when the pointer left the control and couldn't reach the end of the text). Whole words only if Options, General: "When selecting with the mouse, automatically select whole words" (AppSettings.WholeWordMouseSelection, off; EM_SETOPTIONS ECO_AUTOWORDSELECTION, set again on each new handle)
-- [ ] User to try mouse selection: drag past the start of a line and out of the window; drag to the very end; the option on and off
+- [x] User to try mouse selection: drag past the start of a line and out of the window; drag to the very end; the option on and off
 - [x] Ctrl+L, Ctrl+Shift+L, Ctrl+S, Ctrl+T (TextBoxKeys, now also for editable ComboBoxes) in: Find and Replace's find and replace boxes, What do you want to do?, the PB name, Insert text's text (PB Editor), Indent's text, the icon editor's characters; already in spelling's Change to
 - [x] PB Editor: Find and Replace's Help floats just right of the panel (over "When the PowerButton runs"), not past the options area's edge
 - [x] PB Editor: Search (edSRC) not in the palette; Find and Replace first in Edit. ClipX 1's Search tasks with their own options import as Find and Replace, Find the next one; Ask / Last-used ones stay edSRC (still run)
@@ -183,6 +181,19 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] Favourites by usage (30 Nov; UI/Form1.Favourites.cs): built in code from tool tags (the designer copies removed). Defaults: foTRM chSPE chPNC liBUL edSRC (Find & Replace) liNUM ccTIT stIIN stDIN fvTSS foPAR foREM soSMA chStyle ccCAP fvRML ccREV edCRL, as many as the size shows. A tool with 5+ own uses (Total − PowerButtonTotal) takes the place of the least-used shown button if used more; the displaced one goes first in line among those not shown. Decided at startup and on a size change only; the order is saved (DisplaySettings.Favourites). Combined buttons fvTSS (foTRA + foSSP) and fvRML (liRMB + liREM + liRLN): hidden until their own + parts' uses reach 5; one click runs the parts with last-used options on the whole text, one Undo step, counted as the combined button only. Tested with made-up usage: replacement, combined button run + one Undo, all sizes
 - [ ] Icons for the combined buttons: icons\fvTSS.svg, icons\fvRML.svg (until then they show "Tr 1sp" and "No •#")
 - [ ] Clear %AppData%\ClipX2\usage.json before real use (testing counts would take Favourites places)
+- [x] PowerButton import (1 Dec): ClipX 1's chGRA (Spelling & Grammar) becomes chSPE (one checker in ClipX 2). foUNI was already Indent and Unindent set to Unindent
+- [x] First Favourites from ClipX 1 (1 Dec): when no order is saved yet, ClipX 1's own uses (ClipX-Stats\TotUsage less TotPBUsage) rank the first 18; chGRA counts as chSPE, foUNI as foIND, edREP as edSRC (Find & Replace); a combined button by its parts' uses (5 or more). From this computer's figures: edSRC foTRM foPAR chSTAT fvTSS edEOL foIND foTRA foREM foSSP soALP edPLA soNUD chPNC liBUL ccTIT edCRL ccINC
+- [ ] User to try: delete "Favourites" from the Display section of settings.json (ClipX closed) to see the ClipX 1 order
+- [x] Word wrap: Hyphenate tick box (1 Dec; LineFormatter.WordWrap, WordWrapPanel). Hart's rules, fixed: 2 letters before the hyphen, 3 carried over; a hyphenated word divided at its hyphen, else only after it and 6 letters on; no more than two hyphens in a row; ragged right only to save a sixth of the line (justified: 3 columns); never numbers, addresses, capitals; kept together where they fit: 15 cm, p. 15, J. R. R. Tolkien. Patterns: the spelling language's. Shipped: Dictionaries\en_GB.hyph.dic and en_US.hyph.dic (LibreOffice's hyph_en_GB and hyph_en_US, both BSD-style licences, notes beside them); other languages' come with their downloaded dictionaries, and a variety without its own uses its language's (en_AU → en_GB or en_US, whichever is found first). Number/unit and initials glue only with Hyphenate on
+- [ ] User to try Hyphenate in the Word wrap panel (the sample shows it) and on real text
+- [x] Tables in rich text (1 Dec; a Calc range copied as rich text): switching to plain text gave the row marks, each cell on a line and blank lines; now a row is one line, cells separated by tabs, as Calc's own plain text (RichEditReader). Sorting crashed (positions from the plain text used in the editor's own text, which has the row and cell marks): now Sort and Reverse move whole table rows (ClipXRichTextBox.Tables, ReorderRows), the selected rows or every table's; one Undo. Nudge and List sort say to switch to plain text. Tested on the Calc copy: the same order as sorting its plain text, still one table of 62 rows, one Undo restores
+- [x] Sorting with a table (1 Dec, after trying it): the text is a series of lists, each sorted on its own: lines before the table, the table's rows, lines between tables, lines after; blank lines beside a table stay. A selection without a table sorts as normal (by the editor's own positions, so right after a table too)
+- [x] Tools in rich text with a table (1 Dec): Text (cells and tabs) and the editor's own text (row and cell marks) have different positions, and WinForms' SelectionStart/Select follow neither exactly there. Now ApplyEdits maps Text positions into the editor's (ClipXRichTextBox.TextToStory), leaving out an edit that would cross a cell's or row's marks or put a tab or line break into a cell; the selection is read and set through TOM (EditorSelection, SelectEditor, TextSelection, SelectText). Used by the Format tools (FormatTools.Run, InPlace, IndentHere), Case (ApplyCase, CycleCase, Form1.ApplyCase), Check punctuation, Find & Replace's Replace all (via ApplyEdits). Tested on the Calc table with lines before and after: Upper, Title, Trim trailing, Single space all right, the table still a table
+- [x] Spelling, Find & Replace, Quick search and the Lists tools with a table (1 Dec): they select, highlight, scroll and edit by Text positions through the editor (TextSelectionStart/Length, SelectText, EditorPosition, ToEditorEdits; SetMarkers and ScrollToShow take Text positions). Whether the text has a table is kept until it changes (HasTable), so text without one pays nothing. Tested with a table between lines: Find selects the match after and inside the table, Replace all, the highlight on a match, Bullets on and off for lines after the table, the table intact
+- [ ] Spelling with a table: not tried directly (it uses the same calls): try it in ClipX
+- [x] Nudge with a table (1 Dec): whole rows, the caret's or every row the selection touches (part of a row is the row), as a group past the row above / below, within the table; the selection goes with them. Lines outside tables nudge as in plain text but don't move past a table (says so). ReorderRows now copies the block and the rows after it to after the table, then deletes the originals: RichEdit put rows inserted at a row's start into that row, which broke the table
+- [x] List sort with a table (1 Dec): each cell sorted on its own (a list belongs to its cell); other lines as before
+- [x] Alpha sort: "Ignore case" under Delete duplicates (1 Dec; AlphaSortOptions.DuplicatesIgnoreCase): Apple and apple count as duplicates. Deduplicating keeps the first of each, as before (briefly the last, 1 Dec, by a misunderstanding); the sample shows it
 - [x] Toolbar sizing: tabControl1 stays as it is (user, 30 Nov): full size is not cut off; in two rows the bottoms show cut only when highlighted, accepted. Tab scroll arrows at the narrowest accepted
 - [x] Lists' indent buttons (stIIN/stDIN, SVG only, no designer image) drew at 36, not 48: they took the strip's ImageScalingSize (SizeToFit). Now ImageScaling None in the designer, and an SVG-only button with ImageScaling None is a 48-pixel icon (Form1.Icons.cs, Form1.Toolbars.cs)
 
@@ -191,6 +202,35 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] Readability (English only, from the spelling language): Flesch Reading Ease with Flesch's level, Flesch–Kincaid grade, Gunning Fog. Syllables estimated by English rules; "rough under 100 words"
 - [x] Readability for other languages: German (Amstad), French (Kandel–Moles), Spanish (Fernández Huerta), Italian (Flesch–Vacca), Dutch (Douma), Portuguese (Martins), Russian (Oborneva); syllables from LibreOffice's hyphenation patterns (`Hyphenator`, Liang), downloaded with the dictionary as name.hyph.dic (licence name.hyph.licence.txt); Options offers "Update" for an installed dictionary lacking them. Tested: German 38/40, Spanish 28/30, Italian 28/30, Dutch 30/30 words right. English keeps its own rules (89% against the patterns' 59%)
 - [ ] Hyphenation for word wrap (patterns are there: `Hyphenator.Breaks(word, forPrint: true)`)
+
+## Style advice (chStyle, 1 Dec 2026; Documents\Style tool.md)
+Faults of style a writer may not spot, not grammar (that is LanguageTool's, in Spelling and Grammar). Engine: TextEngine\Style (StyleChecker, StyleRules); lists and limits per language in Dictionaries\en.style.json (en_GB.style.json, if present, comes first); panel: UI\Panels\StylePanel (.Designer.cs).
+- [x] Checks the selection, or the whole text if nothing is selected. Overview first: overall figures only from 300 words and 15 sentences (glue words, sticky sentences, pronouns, sentences starting with a pronoun, adverbs, passive sentences; red when outside the target, targets in the tooltips); a count per check, ticked ones stepped through (SkippedChecks saved); the check clicked is highlighted throughout (adverbs at first), painted over the text (markers, not formatting)
+- [x] Checks: sticky sentences (45% / 60% glue words, 10 words or more), adverbs (-ly with an exclusion list, and flat adverbs such as quick, fast where an adverb can be: after a verb, not a linking verb or determiner, at the end of the phrase: "going too quick", not "the car was fast"), possible passive (be + participle), intensifiers ("very tired" → exhausted, with Change), vague words, wordy phrases (→ plainer, with Change), hidden verbs (make a decision → decide), sentence starts (same word 3 in 4, -ing words 2 in 3, pronouns 4 in 5; only the starts are highlighted), repeated words (any form, within 40 words; names and glue words aside), repeated phrases (3–6 words, fuzzy: pronouns, articles and word forms alike, so "Before she knew it" ~ "Before he knew it")
+- [x] Fiction (ticked in the panel, saved): speech in quotes isn't checked as prose; dialogue tags (alternatives to said, an action as a tag after a comma, said + adverb) and telling words (felt, saw, knew…)
+- [x] Next / Previous from the start of the scope, then from the cursor after an edit (the text is checked again as it settles); as much text brought into view as the finding needs; a repeat too far apart to see at once is shown one occurrence at a time ("1 of 2"). Change (one Undo step), Ignore (the same words for that check, while ClipX is open), Check again. Stays open while editing with shortcut keys, like Spelling
+- [x] Tested: engine on samples (165,000 words in 0.3 s); the panel driven in Form1 off screen (overview, stepping, Previous, Change, Ignore, Fiction, selection, typing, far-apart repeats, closing clears the highlights)
+- [x] Two pages (after first use on a story: the lists were too small at design size): Overview (figures, then in words what is outside the targets and the commonest findings: "The text has a high share of glue words and sticky sentences, and starts too many sentences with a pronoun"), then Continue to the checks and stepping; < Overview goes back. A text too short for figures goes straight to the checks. Sticky sentences have a target too (20% of sentences: a guess, in en.style.json)
+- [x] -ly words that the spelling dictionary knows as verbs, nouns or adjectives are not adverbs (sully: sullying; belly: bellies; lovely: lovelier), by the forms in adverbs.notIfForms. Hunspell has no parts of speech in these dictionaries; the affix flags give the forms
+- [ ] Not tested: rich text with a table (uses the editor's Text-position helpers throughout); on screen by eye (the two pages: only off screen); another language's file
+- [ ] Later: clichés (own list: licensing of the online lists), purpose and tone categories beyond Fiction (Plain English, literary; dialogue informal within a literary text), similar sentence structures (needs parsing), the glue-word list checked against a frequency list, help page
+- [x] Repeated words: Change to… offers other words from the thesaurus, in the same form (tied: knotted, bound, fastened), for the occurrence shown (else the last); one Undo step
+- [x] Vague words: Change to… for the content ones (vagueWithSynonyms: nice, great, huge, bad, poor…): synonyms of the three commonest meanings, common words only (en_GB.al), at least two or no button (nice: decent, pleasant, respectable; huge: immense, vast). good and better left out: WordNet gives cracking, sainted
+- [x] Ignore says what it ignores: the words for that check (Ignore “close”), the sentence (sticky), openings like these (sentence starts); the tooltip says untick the check to skip it all
+- [x] Clicking a check in the list: if none of its findings is in view, the next one below is brought into view (else the first), with the cursor there so Next carries on
+- [x] Flat adverbs: not before a word that makes a preposition of them (adverbs.prepositions: close to, next to, far from…): "sat as close to the edge as possible"
+
+## Thesaurus (chTHE, 1 Dec 2026)
+Dictionaries\th_en_US_v2.dat/.idx: LibreOffice's English thesaurus (MyThes format, from Princeton WordNet; LibreOffice uses it for en_GB too), copied from the LibreOffice install; licence in th_en_US_v2.licence.txt (WordNet's notice must go with every copy). Engine: TextEngine\Thesaurus (Thesaurus: the MyThes reader; Inflections: base forms and forms, irregulars in Dictionaries\en.forms.json; SynonymFinder). UI: UI\SynonymService (loaded once, in the background), UI\Panels\ThesaurusPanel (.Designer.cs); button on Language Tools, icon icons\chTHE.svg.
+- [x] The word at the cursor (or the selection, up to four words); follows the cursor while open. Meanings grouped (part of speech, the headword and its form), synonyms in the word's form: tied looks up tied (adjective) and tie (verb, past: or past participle after was/has…); knotted, bound, drew/drawn, married. Forms checked against the spelling dictionary (knotted, not knoted; referred; tying); irregular verbs, plurals and comparisons from the list; phrases change the right word (tied down, signs of the zodiac); capitals as the original (Tied: Knotted)
+- [x] Replace (or double-click, or Enter) as one Undo step; Look up that / Back; type a word and Enter; Show broader and opposite (saved: ThesaurusSettings.ShowBroader), off by default. Stays open while editing with shortcut keys
+- [x] Possessives: slave's looked up as slave (nouns only), 's put back on each word (striver's); slaves' too (strivers'); it's, he's, let's… are contractions (en.forms.json notPossessive). A word in single quotes ('houses') keeps no quote
+- [x] Phrases in any form: a verb's first word (looked up, looking up, has given up: look up / give up, in the same form: consulted, thrown in the towel), a noun's last word or the one before "of" (nautical miles, signs of the zodiac); a selection is looked up as the longest phrase from its start that the thesaurus has (up to six words, stopping at punctuation, trimmed a word at a time: looked up at me gives looked up), else its first word. Irregular verbs with a prefix (undergo, forgo, foresee, withhold) follow the verb they end with (underwent, forwent, foreseen), checked against the dictionary
+- [x] More exact (narrower) words: LibreOffice's file lists only broader words, so the .dat is read once when the thesaurus loads (about 0.6 s, 13 MB) and each meaning's words filed under its broader words (Thesaurus.IndexNarrower). smiled: grinned, beamed, smirked, simpered; walked: strode, strolled, ambled; looked: glanced, gazed, peered. A group of their own per part of speech (WordNet doesn't say which meaning), shown with the synonyms (not under Show broader); specific words (5 meanings or fewer) first, the commoner first (en_GB.al), at most 60; ones that can't be put in the word's form left out. Style Advice's Change to… offers them after synonyms
+- [x] What gets replaced: a selection is narrowed to the word looked up (the phrase if the thesaurus has it, else its first word), so it is clear; the note names the word. With nothing selected, a word typed in the box (not the one at the cursor) switches the button to Insert: the one chosen goes in at the cursor (after the word the cursor is in), with spaces as needed, and a second choice replaces it. Look up that / Back keep replacing the word at the cursor
+- [x] Tested: engine on sample words (index loads in about 55 ms); the panel and Style Advice's Change to… driven in Form1 off screen
+- [ ] Not tested: on screen by eye; rich text with a table
+- [ ] Later: thesauri for other languages (LibreOffice has th_de, th_fr, th_es…; offer them in Options with the dictionary download, like the hyphenation patterns, and word-form rules per language); a help page; ranking suggestions by how common they are (en_GB.al)
 
 ## Tool handling (ClipX 1's MainToolHandler)
 - [x] Engine: `Tools/ToolCatalogue` (every tag, ClipX 1's names and descriptions, group, kind, options class), `Tools/TextTools.Run(tag, text, from, to, options)` (31 text tools: edits out), `Tools/ToolUsage` (counts in memory, `ToolUsed` event, `Report()`; never sends anything)
@@ -258,19 +298,15 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] Icon editor: each tool button has a small picture beside its name (pencil, eraser, bucket, line, rectangle, ellipse, A), drawn in code (`IconEditor.ToolImage`), greyed with the button
 - [x] Icon editor: Centre centres both ways. It centres the ink, the characters as drawn (`IconPainter.InkBounds`), not the text's box, which has the font's room above and below; new characters are centred the same way
 - [x] Options, General: Export and Import in XML too, ClipX 1's .pref format (UI/SettingsPref.cs): the file type chosen (JSON | XML (.pref)) says which; Import tells them apart by the content. Export writes every setting as Key/Value (strings in CDATA, lists as entries 1, 2, 3…, UTF-16 with tabs, as ClipX 1), plus ClipX 1's Preferences section (fonts). Import reads that back exactly, or a ClipX 1 .pref: its tool settings (BulletList, NumList, NumLines, Indent, Wordwrap, RemLines), find options (Search: AllowSpecial, Anchor, separators), fonts (Preferences) and PowerButtons; ClipX2's other settings stay. Tested: round trip identical (with ]]>, <&>, quotes, empty strings), JSON still, ClipX1.pref
-- [ ] ClipX 1 can read the tool settings and fonts of a .pref from ClipX2, but not its PowerButtons (ClipX2 keeps them in its own form)
+- [x] ClipX 1 can read the tool settings and fonts of a .pref from ClipX2, but not its PowerButtons (ClipX2 keeps them in its own form)
 - [x] Options, Display: "Fonts for plain text" at the top; below, "Default font for rich text" with its font and Choose… (`DisplaySettings.RichTextFont`, default Segoe UI 10.9 pt as before): used when ClipX starts with an empty rich text (`ApplyDisplaySettings`)
 
 ## To Do
-- [ ] Help
+- [ ] Help - finish
 - [ ] Updates
-- [ ] About...
 - [ ] Style tool
 - [ ] Upload usage
-- [ ] SVG icons
-- [ ] Resize toolbars and switch from single to 2-tier mode and vv.
-- [ ] Control Icons
-- [ ] Favourites
+- [ ] SVG icons - redo
 - [ ] Install Segoe Fluent Icons font
 - [ ] Code signing
 
@@ -437,7 +473,7 @@ Items for later that cover the whole program, not one tool. Tool-specific lists 
 - [x] The seven "Copy to output" entries in ClipX2.csproj (Capitals.svg, lower.svg…) were for files no longer there: removed
 - [x] The eight PowerButton SVGs (pbALL…) had "--" in their header comment, illegal in XML (the VS error): removed
 - [ ] Not yet: clpREF.svg isn't in icons (Refresh keeps its text ↻); Undo, Redo tagged clpUndo, clpRedo (their SVGs will be used once they show pictures); stCLR, stIIN, stDIN and clpHelp have SVGs but their buttons show text (DisplayStyle Text): switch them to Image to use the SVGs
-- [ ] Close_active and Close_inactive draw their crosses with a font glyph (Segoe Fluent Icons, U+EF2C), which Windows 10 lacks: in Inkscape, Path > Object to Path makes them shapes that need no font
+- [x] Close_active and Close_inactive draw their crosses with a font glyph (Segoe Fluent Icons, U+EF2C), which Windows 10 lacks: in Inkscape, Path > Object to Path makes them shapes that need no font
 - [x] Refresh renamed clpREF everywhere (catalogue, keywords, What do you want to do?, PowerButton editor, RunTool, the button's click). Old usage counts aren't carried over (ClipX isn't in real use yet)
 - [x] Close_active now has its own red background (Andrew); the button's red under the mouse matches it
 - [x] Styles toolbar: Increase / Decrease indent show their SVG icons (DisplayStyle Image, 16 px as Clear formatting)

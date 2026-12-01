@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Thesaurus (chTHE): one word for another. Two words, and arrows swapping them. -->
+<svg
+   width="80mm"
+   height="80mm"
+   viewBox="0 0 80 80"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <g id="layer1">
+    <!-- the word in the text -->
+    <rect id="word1" x="4" y="10" width="44" height="18" rx="5" ry="5" style="fill:#000080" />
+    <rect id="line1a" x="10" y="17" width="20" height="4" rx="2" ry="2" style="fill:#ffffff" />
+    <rect id="line1b" x="33" y="17" width="9" height="4" rx="2" ry="2" style="fill:#ffffff" />
+    <!-- the word in its place -->
+    <rect id="word2" x="32" y="52" width="44" height="18" rx="5" ry="5" style="fill:#008000" />
+    <rect id="line2a" x="38" y="59" width="13" height="4" rx="2" ry="2" style="fill:#ffffff" />
+    <rect id="line2b" x="54" y="59" width="16" height="4" rx="2" ry="2" style="fill:#ffffff" />
+    <!-- down on the right -->
+    <path id="arrow1" d="M 54,19 C 66,19 70,26 70,38" style="fill:none;stroke:#ff0000;stroke-width:5;stroke-linecap:round" />
+    <path id="head1" d="M 62,37 L 78,37 L 70,48 Z" style="fill:#ff0000" />
+    <!-- up on the left -->
+    <path id="arrow2" d="M 26,61 C 14,61 10,54 10,42" style="fill:none;stroke:#ff0000;stroke-width:5;stroke-linecap:round" />
+    <path id="head2" d="M 2,43 L 18,43 L 10,32 Z" style="fill:#ff0000" />
+  </g>
+</svg>

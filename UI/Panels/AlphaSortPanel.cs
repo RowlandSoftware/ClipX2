@@ -25,6 +25,7 @@ namespace ClipX2.UI.Panels
             InitializeComponent();
             checkBoxCase.CheckedChanged += (s, e) => OptionsChanged();
             checkBoxDuplicates.CheckedChanged += (s, e) => OptionsChanged();
+            checkBoxIgnoreCase.CheckedChanged += (s, e) => OptionsChanged();
             radioWord.CheckedChanged += (s, e) => OptionsChanged();
             radioLetter.CheckedChanged += (s, e) => OptionsChanged();
             radioStrict.CheckedChanged += (s, e) => OptionsChanged();
@@ -71,6 +72,7 @@ namespace ClipX2.UI.Panels
             _loading = true;
             checkBoxCase.Checked = o.CaseSensitive;
             checkBoxDuplicates.Checked = o.RemoveDuplicates;
+            checkBoxIgnoreCase.Checked = o.DuplicatesIgnoreCase;
             radioLetter.Checked = o.LetterByLetter;
             radioWord.Checked = !o.LetterByLetter;
             radioChicago.Checked = o.LetterRule == LetterByLetterRule.Chicago;
@@ -84,6 +86,7 @@ namespace ClipX2.UI.Panels
             CaseSensitive = checkBoxCase.Checked,
             LetterByLetter = radioLetter.Checked,
             RemoveDuplicates = checkBoxDuplicates.Checked,
+            DuplicatesIgnoreCase = checkBoxIgnoreCase.Checked,
             LetterRule = radioChicago.Checked ? LetterByLetterRule.Chicago : LetterByLetterRule.Strict,
         };
 
@@ -92,9 +95,13 @@ namespace ClipX2.UI.Panels
         {
             if (_loading) return;
             panelLetterRule.Enabled = radioLetter.Checked; // the rule is letter by letter's
+            checkBoxIgnoreCase.Enabled = checkBoxDuplicates.Checked;
             AlphaSortOptions o = Options();
             var comparer = LineSorter.Comparer(SortKind.Alphabetic, null, o);
-            var lines = o.RemoveDuplicates ? SampleLines.Distinct(StringComparer.Ordinal) : SampleLines;
+            // Duplicates: the first of each stays
+            var lines = o.RemoveDuplicates
+                ? SampleLines.Distinct(o.DuplicatesIgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+                : SampleLines;
             labelSample.Text = string.Join(Environment.NewLine, lines.OrderBy(l => l, comparer));
         }
 

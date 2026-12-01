@@ -110,6 +110,7 @@
             toolStripButtonCheckPunctuation = new System.Windows.Forms.ToolStripButton();
             toolStripButton3 = new System.Windows.Forms.ToolStripButton();
             toolStripButton4 = new System.Windows.Forms.ToolStripButton();
+            toolStripButtonThesaurus = new System.Windows.Forms.ToolStripButton();
             tabControl2 = new System.Windows.Forms.TabControl();
             tabPage0 = new System.Windows.Forms.TabPage();
             toolStripFavourites = new System.Windows.Forms.ToolStrip();
@@ -131,7 +132,7 @@
             toolStripButtonRefresh = new System.Windows.Forms.ToolStripButton();
             toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
-            toolStripLabelStatus = new System.Windows.Forms.ToolStripLabel();
+            toolStripLabelStatus = new ClipX2.UI.PlainToolStripLabel();
             tabControl3 = new System.Windows.Forms.TabControl();
             tabPage1 = new System.Windows.Forms.TabPage();
             textBoxWhatToDo = new System.Windows.Forms.TextBox();
@@ -1134,7 +1135,7 @@
             // 
             toolStrip2.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
             toolStrip2.ImageScalingSize = new System.Drawing.Size(36, 36);
-            toolStrip2.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripButtonEdSPE, toolStripButtonCheckPunctuation, toolStripButton3, toolStripButton4 });
+            toolStrip2.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripButtonEdSPE, toolStripButtonCheckPunctuation, toolStripButton3, toolStripButton4, toolStripButtonThesaurus });
             toolStrip2.Location = new System.Drawing.Point(0, 0);
             toolStrip2.Name = "toolStrip2";
             toolStrip2.Padding = new System.Windows.Forms.Padding(0);
@@ -1194,6 +1195,18 @@
             toolStripButton4.Tag = "chStyle";
             toolStripButton4.Text = "Style Advice";
             toolStripButton4.ToolTipText = "Improve your writing style (English)";
+            // 
+            // toolStripButtonThesaurus
+            // 
+            toolStripButtonThesaurus.AccessibleName = "Thesaurus";
+            toolStripButtonThesaurus.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            toolStripButtonThesaurus.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            toolStripButtonThesaurus.ImageTransparentColor = System.Drawing.Color.Magenta;
+            toolStripButtonThesaurus.Name = "toolStripButtonThesaurus";
+            toolStripButtonThesaurus.Size = new System.Drawing.Size(52, 52);
+            toolStripButtonThesaurus.Tag = "chTHE";
+            toolStripButtonThesaurus.Text = "Thesaurus";
+            toolStripButtonThesaurus.ToolTipText = "Synonyms for the word at the cursor, to put in its place";
             // 
             // tabControl2
             // 
@@ -1627,6 +1640,7 @@
         private System.Windows.Forms.ToolStripButton toolStripButtonCheckPunctuation;
         private System.Windows.Forms.ToolStripButton toolStripButton3;
         private System.Windows.Forms.ToolStripButton toolStripButton4;
+        private System.Windows.Forms.ToolStripButton toolStripButtonThesaurus;
         private System.Windows.Forms.ToolStripButton toolStripButtonOptions;
         private System.Windows.Forms.ToolStrip toolStrip4;
         private System.Windows.Forms.ToolStripButton toolStripButtonLiBUL;
@@ -1659,7 +1673,7 @@
         private System.Windows.Forms.ToolStripButton toolStripButtonFindAll;
         private System.Windows.Forms.ToolStripButton toolStripButtonFindPrevious;
         private System.Windows.Forms.ToolStripButton toolStripButtonFindNext;
-        private System.Windows.Forms.ToolStripLabel toolStripLabelStatus;
+        private ClipX2.UI.PlainToolStripLabel toolStripLabelStatus;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripButton toolStripButtonEdSTR;
         private System.Windows.Forms.ToolStrip toolStrip7;

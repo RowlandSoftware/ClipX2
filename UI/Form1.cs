@@ -393,14 +393,15 @@ namespace ClipX2
         private void CheckPunctuation()
         {
             var box = richTextBox1;
-            bool hadSelection = box.SelectionLength > 0;
+            (int selStart, int selLength) = box.TextSelection(); // Text positions (a table's marks aren't in Text)
+            bool hadSelection = selLength > 0;
             string text = box.Text;
             PunctuationCheckResult result = hadSelection
-                ? PunctuationChecker.Check(text, box.SelectionStart, box.SelectionLength)
+                ? PunctuationChecker.Check(text, selStart, selLength)
                 : PunctuationChecker.Check(text);
 
             box.ApplyEdits(result.Edits);
-            if (hadSelection) box.Select(result.Start, result.Text.Length); // the whole paragraphs checked
+            if (hadSelection) box.SelectText(result.Start, result.Text.Length); // the whole paragraphs checked
 
             if (result.Problems.Count == 0 && result.Guesses.Count == 0) return;
 
@@ -584,15 +585,15 @@ namespace ClipX2
         /// </summary>
         private void ApplyCase(CaseMode mode)
         {
-            int selStart = richTextBox1.SelectionStart;
-            int selLen = richTextBox1.SelectionLength;
+            // The editor's own positions: with a table, WinForms' SelectionStart and Select don't match them
+            (int selStart, int selEnd) = richTextBox1.EditorSelection();
 
-            if (selLen == 0)
+            if (selEnd == selStart)
                 richTextBox1.SelectAll();
 
             richTextBox1.ApplyCase(mode);
 
-            richTextBox1.Select(selStart, selLen); // restore selection
+            richTextBox1.SelectEditor(selStart, selEnd); // restore selection
         }
 
         private void toolStripLabelRtfMode_Click(object sender, EventArgs e)

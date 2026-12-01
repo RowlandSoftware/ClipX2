@@ -217,6 +217,14 @@ namespace ClipX2
                 case "chSPE":
                 case "chGRA": SpellNext(); break;
                 case "chSTAT": ShowPanel<ClipX2.UI.Panels.StatisticsPanel>(p => p.Attach(box, () => _isRtfMode)); break;
+                case "chTHE":
+                    ShowPanel<ClipX2.UI.Panels.ThesaurusPanel>(p => p.Attach(box, () => _spellLoading));
+                    ((ClipX2.UI.Panels.ThesaurusPanel)_panels.Current).Begin();
+                    break;
+                case "chStyle":
+                    ShowPanel<ClipX2.UI.Panels.StylePanel>(p => p.Attach(box, () => _spellLoading));
+                    ((ClipX2.UI.Panels.StylePanel)_panels.Current).Begin();
+                    break;
 
                 // In a PowerButton, Find and Replace runs at once with the task's texts and options
                 case "edSRC" when how == ToolTrigger.PowerButton:
@@ -298,6 +306,8 @@ namespace ClipX2
             "soSMA" => typeof(ClipX2.UI.Panels.SmartSortPanel),
             "chSPE" or "chGRA" => typeof(ClipX2.UI.Panels.SpellingPanel),
             "chSTAT" => typeof(ClipX2.UI.Panels.StatisticsPanel),
+            "chStyle" => typeof(ClipX2.UI.Panels.StylePanel),
+            "chTHE" => typeof(ClipX2.UI.Panels.ThesaurusPanel),
             "edSRC" or "edREP" => typeof(ClipX2.UI.Panels.FindReplacePanel),
             _ => null,
         };
@@ -307,13 +317,14 @@ namespace ClipX2
         /// or run at once with its last options), or this tool opens its own panel, which replaces
         /// it. The spelling and Find and Replace panels close only when another tool's button is
         /// clicked: a shortcut key (Ctrl+B while correcting), Repeat or a PowerButton leaves them open.
+        /// So do Style advice's and the Thesaurus's, for editing while they are open.
         /// </summary>
         private void CloseOtherOptions(string tag, ToolTrigger how)
         {
             ClipX2.UI.Panels.SidePanelView open = _panels.Current;
             if (open == null) return;
             bool clicked = how == ToolTrigger.Click || how == ToolTrigger.RightClick;
-            if (!clicked && (open is ClipX2.UI.Panels.SpellingPanel || open is ClipX2.UI.Panels.FindReplacePanel)) return;
+            if (!clicked && (open is ClipX2.UI.Panels.SpellingPanel || open is ClipX2.UI.Panels.FindReplacePanel || open is ClipX2.UI.Panels.StylePanel || open is ClipX2.UI.Panels.ThesaurusPanel)) return;
             Type own = PanelFor(tag);
             if (own == open.GetType()) return;                       // the same tool again
             if (own != null && how == ToolTrigger.Click) return;     // its panel replaces this one

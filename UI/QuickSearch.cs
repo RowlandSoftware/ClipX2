@@ -114,7 +114,7 @@ namespace ClipX2.UI
             ClearHighlights(); // anything after Find all ends its highlights
             Remember(term);
             string text = _box.Text;
-            int start = _box.SelectionStart, length = _box.SelectionLength;
+            int start = _box.TextSelectionStart, length = _box.TextSelectionLength;
             // Already on a match (the last one found): carry on past it
             bool onMatch = length == term.Length && start + length <= text.Length
                 && string.Compare(text, start, term, 0, length, Comparison) == 0;
@@ -132,7 +132,7 @@ namespace ClipX2.UI
                 SystemSounds.Beep.Play();
                 return;
             }
-            _box.Select(found, term.Length);
+            _box.SelectText(found, term.Length);
             _box.ScrollToCaret();
             _status("");
         }

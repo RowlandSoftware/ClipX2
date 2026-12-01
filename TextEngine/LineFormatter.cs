@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using ClipX2.TextEngine.Hyphenation;
 using Line = ClipX2.TextEngine.ListFormatter.Line;
 
 namespace ClipX2.TextEngine
@@ -33,6 +35,11 @@ namespace ClipX2.TextEngine
         public bool Tab { get; set; } = true;
         /// <summary>Spaces added between words so lines fill the width (not a paragraph's last line).</summary>
         public bool Justify { get; set; }
+        /// <summary>
+        /// Divide long words at the line ends, by the language's hyphenation patterns and Hart's
+        /// rules (fixed, not options): see <see cref="LineFormatter.WordWrap"/>. New in ClipX 2.
+        /// </summary>
+        public bool Hyphenate { get; set; }
     }
 
     /// <summary>Remove extra lines options (ClipX 1's RemLines settings: same names).</summary>
@@ -335,50 +342,202 @@ namespace ClipX2.TextEngine
         /// the paragraph's indentation, plus a tab or eight spaces with Hanging. Justify spreads
         /// spaces so lines fill the width, except a paragraph's last line and left of a tab.
         /// <paramref name="newLine"/> is the line break to insert.
+        ///
+        /// With Hyphenate (and a <paramref name="hyphenator"/> for the language), Hart's rules,
+        /// fixed rather than options:
+        ///   - a word is divided where its hyphenation patterns allow, leaving at least 2 letters
+        ///     before the hyphen and carrying at least 3 to the next line;
+        ///   - a hyphenated word is divided at its own hyphen; if it must be divided elsewhere, only
+        ///     after the hyphen and at least 6 letters after it (counter-revolution-ary);
+        ///   - not more than two lines in a row end in a hyphen;
+        ///   - ragged right, a word is divided only to save a sixth of the line or more (justified,
+        ///     three columns or more), so hyphens are few;
+        ///   - not divided: numbers, web and e-mail addresses, words in capitals (acronyms);
+        ///   - kept on one line, where they fit: a number and its abbreviated unit (15 cm, 20 %),
+        ///     a reference and its number (p. 15, No. 3), initials and the surname (J. R. Smith).
         /// </summary>
-        public static List<TextEdit> WordWrap(string text, int from, int to, WordWrapOptions options, string newLine = "\n")
+        public static List<TextEdit> WordWrap(string text, int from, int to, WordWrapOptions options, string newLine = "\n", Hyphenator hyphenator = null)
         {
             var edits = new List<TextEdit>();
             int width = Math.Max(1, options.Width);
+            Hyphenator hyphens = options.Hyphenate ? hyphenator : null;
             foreach (Line line in ListFormatter.LinesIn(text, from, to))
             {
                 if (IsBlank(text, line)) continue;
                 int lead = Leading(text, line);
                 string indent = text.Substring(line.Start, lead);
                 string next = indent + (options.Hanging ? (options.Tab ? "\t" : "        ") : "");
-                List<string> wrapped = Wrap(text.Substring(line.Start + lead, TrimmedEnd(text, line) - line.Start - lead), indent, next, width);
+                List<string> wrapped = Wrap(text.Substring(line.Start + lead, TrimmedEnd(text, line) - line.Start - lead), indent, next, width, hyphens, options.Justify);
                 if (options.Justify)
                     for (int k = 0; k < wrapped.Count - 1; k++) wrapped[k] = Justify(wrapped[k], width);
-                string result = string.Join(newLine, wrapped);
+                string result = string.Join(newLine, wrapped).Replace(Glue, ' ');
                 if (result != text.Substring(line.Start, line.Length)) edits.Add(new TextEdit(line.Start, line.Length, result));
             }
             return edits;
         }
 
-        private static List<string> Wrap(string content, string firstIndent, string nextIndent, int width)
+        /// <summary>Joins words that must stay on one line (in place of their space, till the end).</summary>
+        private const char Glue = '';
+
+        private static List<string> Wrap(string content, string firstIndent, string nextIndent, int width, Hyphenator hyphenator, bool justify)
         {
             var lines = new List<string>();
             var current = new StringBuilder(firstIndent);
             bool hasWord = false;
-            foreach (string token in Tokens(content))
+            int hyphenatedRun = 0; // lines in a row ending in a hyphen
+            List<string> tokens = Tokens(content).ToList();
+            if (hyphenator != null) tokens = GlueTogether(tokens, width - Columns(nextIndent));
+            for (int t = 0; t < tokens.Count; t++)
             {
+                string token = tokens[t];
                 if (token == "\t") { current.Append('\t'); continue; } // a tab joins without a space
                 bool space = hasWord && current[current.Length - 1] != '\t';
-                int w = Columns(current.ToString() + (space ? " " : "") + token);
-                if (hasWord && w > width)
+                string before = current.ToString() + (space ? " " : "");
+                if (Columns(before + token) > width)
                 {
-                    lines.Add(current.ToString().TrimEnd(' '));
-                    current.Clear().Append(nextIndent).Append(token);
+                    // Divided: as much as fits ends this line, the rest starts the next
+                    int room = width - Columns(before);
+                    if (hyphenator != null && hyphenatedRun < 2 && room >= (justify ? 3 : Math.Max(3, width / 6))
+                        && Divide(token, room, hyphenator) is (string head, string tail))
+                    {
+                        lines.Add((before + head).TrimEnd(' '));
+                        current.Clear().Append(nextIndent);
+                        hasWord = false;
+                        hyphenatedRun++;
+                        tokens.Insert(t + 1, tail);
+                        continue;
+                    }
+                    if (hasWord)
+                    {
+                        // A new line, and the word again at its start (one too long for any line may be divided there)
+                        lines.Add(current.ToString().TrimEnd(' '));
+                        current.Clear().Append(nextIndent);
+                        hasWord = false;
+                        hyphenatedRun = 0;
+                        t--;
+                        continue;
+                    }
                 }
-                else
-                {
-                    if (space) current.Append(' ');
-                    current.Append(token);
-                }
+                if (space) current.Append(' ');
+                current.Append(token);
                 hasWord = true;
             }
             lines.Add(current.ToString().TrimEnd(' '));
             return lines;
+        }
+
+        /************ Hyphenation (Hart's rules) ************/
+
+        /// <summary>
+        /// Where a word divides to fit <paramref name="room"/> columns: the head (with the hyphen
+        /// added, unless at the word's own hyphen) and the tail; null if it shouldn't be divided
+        /// or no division fits.
+        /// </summary>
+        private static (string Head, string Tail)? Divide(string token, int room, Hyphenator hyphenator)
+        {
+            if (token.IndexOf(Glue) >= 0) return null;
+            int first = -1, last = -1;
+            for (int i = 0; i < token.Length; i++)
+                if (char.IsLetter(token[i])) { if (first < 0) first = i; last = i; }
+            if (first < 0) return null;
+            string core = token.Substring(first, last - first + 1);
+            // Not numbers, addresses, file names or abbreviations with points; not words in capitals
+            if (core.Any(c => char.IsDigit(c) || "@/\\_.:=&".IndexOf(c) >= 0)) return null;
+            if (core.Count(char.IsLetter) > 1 && core.Where(char.IsLetter).All(char.IsUpper)) return null;
+
+            int letters = core.Count(char.IsLetter);
+            int LettersBefore(int at) { int n = 0; for (int i = 0; i < at; i++) if (char.IsLetter(token[i])) n++; return n; }
+            bool Ends(int at) => LettersBefore(at) >= 2 && letters - LettersBefore(at) >= 3; // 2 before the hyphen, 3 carried over
+
+            var hard = new List<int>(); // the word's own hyphens
+            for (int i = first; i <= last; i++)
+                if (token[i] == '-' || token[i] == '‐') hard.Add(i);
+
+            var places = new List<(int At, bool Hyphen)>();
+            foreach (int h in hard)
+                if (Ends(h + 1)) places.Add((h + 1, false));
+            // Within its parts: a word without hyphens anywhere; a hyphenated one only after a hyphen, 6 letters on
+            int start = first;
+            for (int part = 0; part <= hard.Count; part++)
+            {
+                int end = part < hard.Count ? hard[part] : last + 1;
+                string piece = token.Substring(start, end - start);
+                if ((hard.Count == 0 || part > 0) && piece.Length >= 5 && piece.All(char.IsLetter))
+                    foreach (int b in hyphenator.Breaks(piece, forPrint: true))
+                        if ((hard.Count == 0 || b >= 6) && Ends(start + b)) places.Add((start + b, true));
+                start = end + 1;
+            }
+            // The latest that fits
+            (int At, bool Hyphen) best = (-1, false);
+            foreach (var p in places)
+                if (p.At + (p.Hyphen ? 1 : 0) <= room && p.At > best.At) best = p;
+            if (best.At < 0) return null;
+            return (token.Substring(0, best.At) + (best.Hyphen ? "-" : ""), token.Substring(best.At));
+        }
+
+        private static readonly HashSet<string> Units = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "mm", "cm", "m", "km", "in", "ft", "yd", "mi", "µm", "nm",
+            "mg", "g", "kg", "t", "lb", "lbs", "oz", "st",
+            "ml", "cl", "dl", "l", "L", "pt", "gal",
+            "ms", "s", "sec", "min", "h", "hr", "hrs",
+            "mph", "kph", "km/h", "m/s", "rpm",
+            "°C", "°F", "°", "K", "%", "‰",
+            "B", "kB", "KB", "MB", "GB", "TB", "kb", "Mb", "Gb",
+            "Hz", "kHz", "MHz", "GHz", "W", "kW", "MW", "kWh", "V", "mV", "kV", "A", "mA", "Ω",
+            "px", "pt", "em", "dpi", "cal", "kcal", "J", "kJ", "Pa", "kPa", "bar", "mbar",
+        };
+
+        /// <summary>References that stay with the number after them: p. 15, No. 3, § 4.</summary>
+        private static readonly HashSet<string> References = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "p.", "pp.", "No.", "no.", "Nos.", "vol.", "Vol.", "fig.", "Fig.", "ch.", "Ch.", "§", "§§", "para.", "art.", "Art.", "c.",
+        };
+
+        private static bool IsNumber(string s)
+        {
+            int i = 0;
+            while (i < s.Length && "([£$€¥+-−~≈".IndexOf(s[i]) >= 0) i++;
+            if (i >= s.Length || !char.IsDigit(s[i])) return false;
+            for (; i < s.Length; i++)
+                if (!char.IsDigit(s[i]) && ".,/–-½¼¾".IndexOf(s[i]) < 0) return false;
+            return true;
+        }
+
+        private static bool IsUnit(string s) => Units.Contains(s.TrimEnd('.', ',', ';', ':', '!', '?', ')', ']', '\'', '"', '’', '”'));
+
+        /// <summary>An initial: J. or J.R.R.</summary>
+        private static bool IsInitial(string s)
+        {
+            if (s.Length < 2 || s.Length % 2 != 0) return false;
+            for (int i = 0; i < s.Length; i += 2)
+                if (!char.IsUpper(s[i]) || s[i + 1] != '.') return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Joins what should stay on one line (Hart): a number and its abbreviated unit, a reference
+        /// and its number, initials and the surname; only where the whole fits a line.
+        /// </summary>
+        private static List<string> GlueTogether(List<string> tokens, int width)
+        {
+            var result = new List<string>();
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                string token = tokens[i];
+                while (i + 1 < tokens.Count && tokens[i + 1] != "\t" && token != "\t")
+                {
+                    string lastPiece = token.Substring(token.LastIndexOf(Glue) + 1), next = tokens[i + 1];
+                    bool binds = (IsNumber(lastPiece) && IsUnit(next))
+                        || (References.Contains(lastPiece) && next.Length > 0 && char.IsDigit(next[0]))
+                        || (IsInitial(lastPiece) && next.Length > 0 && char.IsLetter(next[0]));
+                    if (!binds || token.Length + 1 + next.Length > width) break;
+                    token += Glue + next;
+                    i++;
+                }
+                result.Add(token);
+            }
+            return result;
         }
 
         /// <summary>Words (split at spaces) and tabs, in order.</summary>

@@ -1,0 +1,11 @@
+en_GB.hyph.dic: British English hyphenation patterns, used by ClipX 2's word wrap (Hyphenate)
+and Statistics. It is LibreOffice's hyph_en_GB.dic, unchanged except for its file name.
+
+Source: https://github.com/LibreOffice/dictionaries/tree/master/en (hyph_en_GB.dic and
+README_hyph_en_GB.txt, which gives the full copyright and licence text).
+
+Based on ukhyphen.tex version 1.0a by Dominik Wujastyk and Graham Toal (patterns made with
+Frank Liang's PATGEN), converted for OpenOffice.org/LibreOffice by László Németh.
+Licence: BSD-style; copying and redistribution are permitted with the copyright and licence
+information (see README_hyph_en_GB.txt at the source above). The patterns may be freely
+distributed; the word list they were made from is not included.

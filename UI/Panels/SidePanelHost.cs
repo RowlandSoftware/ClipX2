@@ -79,11 +79,15 @@ namespace ClipX2.UI.Panels
         /// </summary>
         public Func<SidePanelView, bool> ConfirmClose { get; set; }
 
-        /// <summary>Describes something under the mouse that isn't a toolstrip button (a PowerButton); null to clear.</summary>
-        public void Describe(string title, string text)
+        /// <summary>
+        /// Describes something under the mouse that isn't a toolstrip button (a PowerButton); null
+        /// to clear. With no tool open, the title and text in the side panel; with one open, only
+        /// the status bar has room: <paramref name="statusText"/> there (the text if not given).
+        /// </summary>
+        public void Describe(string title, string text, string statusText = null)
         {
             if (_current == null) _help.ShowDescription(title, text);
-            else if (_statusHint != null) _statusHint.Text = text ?? "";
+            else if (_statusHint != null) _statusHint.Text = (title == null && text == null ? null : statusText ?? text) ?? "";
         }
 
         /// <summary>

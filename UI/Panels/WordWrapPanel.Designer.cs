@@ -23,6 +23,7 @@ namespace ClipX2.UI.Panels
             radioTab = new System.Windows.Forms.RadioButton();
             radioSpaces = new System.Windows.Forms.RadioButton();
             checkBoxJustify = new System.Windows.Forms.CheckBox();
+            checkBoxHyphenate = new System.Windows.Forms.CheckBox();
             labelSampleNote = new System.Windows.Forms.Label();
             textBoxSample = new System.Windows.Forms.TextBox();
             labelNote = new System.Windows.Forms.Label();
@@ -44,15 +45,17 @@ namespace ClipX2.UI.Panels
             tableLayout.Controls.Add(radioTab, 0, 3);
             tableLayout.Controls.Add(radioSpaces, 1, 3);
             tableLayout.Controls.Add(checkBoxJustify, 0, 4);
-            tableLayout.Controls.Add(labelSampleNote, 0, 5);
-            tableLayout.Controls.Add(textBoxSample, 0, 6);
-            tableLayout.Controls.Add(labelNote, 0, 7);
-            tableLayout.Controls.Add(buttonApply, 1, 9);
+            tableLayout.Controls.Add(checkBoxHyphenate, 0, 5);
+            tableLayout.Controls.Add(labelSampleNote, 0, 6);
+            tableLayout.Controls.Add(textBoxSample, 0, 7);
+            tableLayout.Controls.Add(labelNote, 0, 8);
+            tableLayout.Controls.Add(buttonApply, 1, 10);
             tableLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             tableLayout.Location = new System.Drawing.Point(0, 0);
             tableLayout.Name = "tableLayout";
             tableLayout.Padding = new System.Windows.Forms.Padding(2);
-            tableLayout.RowCount = 10;
+            tableLayout.RowCount = 11;
+            tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -132,13 +135,23 @@ namespace ClipX2.UI.Panels
             checkBoxJustify.Text = "&Justify (no ragged right margin)";
             checkBoxJustify.UseVisualStyleBackColor = true;
             //
+            // checkBoxHyphenate
+            //
+            checkBoxHyphenate.AutoSize = true;
+            tableLayout.SetColumnSpan(checkBoxHyphenate, 2);
+            checkBoxHyphenate.Name = "checkBoxHyphenate";
+            checkBoxHyphenate.TabIndex = 7;
+            checkBoxHyphenate.Text = "H&yphenate";
+            toolTip.SetToolTip(checkBoxHyphenate, "Divide long words at the line ends, by Hart's rules: at least 2 letters before the hyphen and 3 after;\r\na hyphenated word at its own hyphen; no more than two hyphens in a row; numbers kept with their units\r\n(15 cm), initials with the surname (J. R. Smith)");
+            checkBoxHyphenate.UseVisualStyleBackColor = true;
+            //
             // labelSampleNote
             //
             labelSampleNote.AutoSize = true;
             tableLayout.SetColumnSpan(labelSampleNote, 2);
             labelSampleNote.Margin = new System.Windows.Forms.Padding(3, 6, 3, 0);
             labelSampleNote.Name = "labelSampleNote";
-            labelSampleNote.TabIndex = 7;
+            labelSampleNote.TabIndex = 8;
             labelSampleNote.Text = "Sample:";
             //
             // textBoxSample
@@ -149,7 +162,7 @@ namespace ClipX2.UI.Panels
             textBoxSample.Multiline = true;
             textBoxSample.Name = "textBoxSample";
             textBoxSample.ReadOnly = true;
-            textBoxSample.TabIndex = 8;
+            textBoxSample.TabIndex = 9;
             textBoxSample.TabStop = false;
             textBoxSample.WordWrap = false;
             //
@@ -160,7 +173,7 @@ namespace ClipX2.UI.Panels
             labelNote.ForeColor = System.Drawing.SystemColors.GrayText;
             labelNote.MaximumSize = new System.Drawing.Size(233, 0);
             labelNote.Name = "labelNote";
-            labelNote.TabIndex = 9;
+            labelNote.TabIndex = 10;
             labelNote.Text = "Note";
             //
             // buttonApply
@@ -168,7 +181,7 @@ namespace ClipX2.UI.Panels
             buttonApply.Dock = System.Windows.Forms.DockStyle.Fill;
             buttonApply.Name = "buttonApply";
             buttonApply.Size = new System.Drawing.Size(113, 30);
-            buttonApply.TabIndex = 10;
+            buttonApply.TabIndex = 11;
             buttonApply.Text = "&Apply";
             buttonApply.UseVisualStyleBackColor = true;
             //
@@ -195,6 +208,7 @@ namespace ClipX2.UI.Panels
         private System.Windows.Forms.RadioButton radioTab;
         private System.Windows.Forms.RadioButton radioSpaces;
         private System.Windows.Forms.CheckBox checkBoxJustify;
+        private System.Windows.Forms.CheckBox checkBoxHyphenate;
         private System.Windows.Forms.Label labelSampleNote;
         private System.Windows.Forms.TextBox textBoxSample;
         private System.Windows.Forms.Label labelNote;

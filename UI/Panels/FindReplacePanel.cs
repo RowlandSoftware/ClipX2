@@ -208,7 +208,7 @@ namespace ClipX2.UI.Panels
         {
             if (_box == null) return;
             Report("");
-            if (_box.SelectionLength > 0)
+            if (_box.TextSelectionLength > 0)
             {
                 string selected = _box.SelectedText;
                 bool lines = selected.IndexOf('\n') >= 0 || selected.IndexOf('\r') >= 0;
@@ -339,7 +339,7 @@ namespace ClipX2.UI.Panels
             ClearHighlights();
             Keep(replacing: before != null);
             string text = _box.Text;
-            int start = _box.SelectionStart, length = _box.SelectionLength;
+            int start = _box.TextSelectionStart, length = _box.TextSelectionLength;
             // Already on a match (the last one found): carry on past it
             int from = forward ? (f.IsMatchAt(text, start, length) ? start + length : start) : start;
             string key = WrapKey;
@@ -363,7 +363,7 @@ namespace ClipX2.UI.Panels
                 return false;
             }
             checkBoxInSelection.Checked = false; // the selection is now the match
-            _box.Select(found.Value.Start, found.Value.Length);
+            _box.SelectText(found.Value.Start, found.Value.Length);
             _box.ScrollToCaret();
             Report(before ?? "");
             if (before == null) RaiseApplied("Find");
@@ -467,8 +467,8 @@ namespace ClipX2.UI.Panels
 
         /// <summary>Where Find All and Replace All work: the selection with In selection, else the whole text (end -1).</summary>
         private (int Start, int End) Range() =>
-            checkBoxInSelection.Checked && _box.SelectionLength > 0
-                ? (_box.SelectionStart, _box.SelectionStart + _box.SelectionLength)
+            checkBoxInSelection.Checked && _box.TextSelectionLength > 0
+                ? (_box.TextSelectionStart, _box.TextSelectionStart + _box.TextSelectionLength)
                 : (0, -1);
 
         /************ Replacing ************/
@@ -482,12 +482,12 @@ namespace ClipX2.UI.Panels
             TextFinder f = Finder();
             if (f == null) return;
             string text = _box.Text;
-            int start = _box.SelectionStart, length = _box.SelectionLength;
+            int start = _box.TextSelectionStart, length = _box.TextSelectionLength;
             if (!f.IsMatchAt(text, start, length)) { Step(forward: true); return; }
 
             string replacement = f.ReplacementFor(text, new SearchMatch(start, length));
             _box.ApplyEdits(new[] { new TextEdit(start, length, replacement) });
-            _box.Select(start + replacement.Length, 0); // on from after it: a replacement containing the term isn't found again
+            _box.SelectText(start + replacement.Length, 0); // on from after it: a replacement containing the term isn't found again
             Step(forward: true, before: "Replaced 1. ");
             RaiseApplied("Replace");
         }
@@ -501,7 +501,7 @@ namespace ClipX2.UI.Panels
             Keep(replacing: true);
             var (start, end) = Range();
             bool inSelection = end >= 0;
-            int selStart = _box.SelectionStart, selLength = _box.SelectionLength;
+            int selStart = _box.TextSelectionStart, selLength = _box.TextSelectionLength;
             List<TextEdit> edits = f.ReplaceAll(_box.Text, start, end);
             if (edits.Count == 0)
             {
@@ -512,8 +512,8 @@ namespace ClipX2.UI.Panels
 
             // The selection (or cursor) where it was, allowing for the replacements before it
             int Moved(int position) => position + edits.Where(e => e.Start + e.Length <= position).Sum(e => e.Replacement.Length - e.Length);
-            if (inSelection) _box.Select(start, Moved(end) - start);
-            else _box.Select(Moved(selStart), 0);
+            if (inSelection) _box.SelectText(start, Moved(end) - start);
+            else _box.SelectText(Moved(selStart), 0);
             Report(edits.Count == 1 ? "Replaced 1" : $"Replaced {edits.Count:N0}");
             RaiseApplied("ReplaceAll");
         }

@@ -36,7 +36,7 @@ namespace ClipX2.UI
             BulletOptions bullets = null, NumberOptions numbers = null)
         {
             string text = box.Text;
-            int start = box.SelectionStart, length = box.SelectionLength;
+            (int start, int length) = box.TextSelection();
             List<TextEdit> edits = increase
                 ? LineFormatter.Indent(text, start, start + length, o)
                 : LineFormatter.Unindent(text, start, start + length, o);
@@ -68,9 +68,9 @@ namespace ClipX2.UI
                     if (s2 == 0) from = 0;
                     int to = result.IndexOf('\n', Math.Max(s2, e2 - 1));
                     if (to < 0) to = result.Length;
-                    box.Select(from, Math.Max(0, to - from));
+                    box.SelectText(from, Math.Max(0, to - from));
                 }
-                else box.Select(s2, 0); // the caret stays with its text
+                else box.SelectText(s2, 0); // the caret stays with its text
             }
             return increase ? "Indent increased" : "Indent reduced";
         }
@@ -121,9 +121,18 @@ namespace ClipX2.UI
         public static string WordWrap(ClipXRichTextBox box, bool richText, WordWrapOptions o)
         {
             if (richText) return "Word wrap is for plain text (rich text wraps to the window)";
-            return Run(box, (t, f, e) => LineFormatter.WordWrap(t, f, e, o)).Edits > 0
+            ClipX2.TextEngine.Hyphenation.Hyphenator hyphenator = o.Hyphenate ? WordWrapHyphenator() : null;
+            string message = Run(box, (t, f, e) => LineFormatter.WordWrap(t, f, e, o, "\n", hyphenator)).Edits > 0
                 ? $"Wrapped at {o.Width} characters" : "Nothing to wrap";
+            if (o.Hyphenate && hyphenator == null) message += $" (not hyphenated: no hyphenation patterns for {SpellingLanguage})";
+            return message;
         }
+
+        /// <summary>The text's language, taken to be the spelling language (as Statistics).</summary>
+        public static string SpellingLanguage => AppSettings.Current.Spelling.Language ?? "en_GB";
+
+        /// <summary>The hyphenation patterns for the spelling language (downloaded with its dictionary; English comes with ClipX); null if none.</summary>
+        public static ClipX2.TextEngine.Hyphenation.Hyphenator WordWrapHyphenator() => HyphenationFiles.For(SpellingLanguage);
 
         /************ Lists: line numbers ************/
 
@@ -179,16 +188,18 @@ namespace ClipX2.UI
         /// </summary>
         private static int InPlace(ClipXRichTextBox box, Func<string, int, int, List<TextEdit>> make)
         {
-            bool hadSelection = box.SelectionLength > 0;
-            int from = hadSelection ? box.SelectionStart : 0;
-            int to = hadSelection ? from + box.SelectionLength : box.TextLength;
-            List<TextEdit> edits = make(box.Text, from, to);
+            string text = box.Text;
+            (int selStart, int selLength) = box.TextSelection(); // Text positions (a table's marks aren't in Text)
+            bool hadSelection = selLength > 0;
+            int from = hadSelection ? selStart : 0;
+            int to = hadSelection ? from + selLength : text.Length;
+            List<TextEdit> edits = make(text, from, to);
             if (edits.Count == 0) return 0;
             int delta = edits.Sum(e => e.Replacement.Length - e.Length);
             using (box.BeginBulkEdit())
             {
                 box.ApplyEdits(edits);
-                if (hadSelection) box.Select(from, Math.Max(0, to + delta - from));
+                if (hadSelection) box.SelectText(from, Math.Max(0, to + delta - from));
                 else box.Select(0, 0);
             }
             return edits.Count;
@@ -198,9 +209,10 @@ namespace ClipX2.UI
         private static (int Edits, int Delta) Run(ClipXRichTextBox box, Func<string, int, int, List<TextEdit>> make)
         {
             string text = box.Text;
-            bool hadSelection = box.SelectionLength > 0;
-            int from = hadSelection ? box.SelectionStart : 0;
-            int to = hadSelection ? from + box.SelectionLength : text.Length;
+            (int selStart, int selLength) = box.TextSelection(); // Text positions (a table's marks aren't in Text)
+            bool hadSelection = selLength > 0;
+            int from = hadSelection ? selStart : 0;
+            int to = hadSelection ? from + selLength : text.Length;
             List<ListFormatter.Line> lines = ListFormatter.LinesIn(text, from, to);
             List<TextEdit> edits = make(text, from, to);
             if (edits.Count == 0) return (0, 0);
@@ -211,9 +223,10 @@ namespace ClipX2.UI
                 box.ApplyEdits(edits);
                 if (hadSelection && lines.Count > 0)
                 {
-                    int start = Math.Min(lines[0].Start, box.TextLength);
-                    int end = Math.Min(box.TextLength, lines[lines.Count - 1].End + delta);
-                    box.Select(start, Math.Max(0, end - start));
+                    int length = box.Text.Length; // Text positions
+                    int start = Math.Min(lines[0].Start, length);
+                    int end = Math.Min(length, lines[lines.Count - 1].End + delta);
+                    box.SelectText(start, Math.Max(0, end - start));
                 }
                 else box.Select(0, 0);
             }

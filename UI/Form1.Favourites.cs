@@ -21,6 +21,9 @@ namespace ClipX2
     /// Two combined buttons (<see cref="Combinations"/>) run several tools in one click, as one
     /// Undo step. They aren't shown until earned: their own uses and their parts' add up to a
     /// candidate's.
+    ///
+    /// The first time (no order saved yet), if ClipX 1 kept usage statistics on this computer,
+    /// its 18 most used tools come first, most used first (<see cref="ClipX1Favourites"/>).
     /// </summary>
     public partial class Form1
     {
@@ -99,7 +102,7 @@ namespace ClipX2
         private List<string> ArrangeFavourites(int shown)
         {
             var list = new List<string>();
-            foreach (string tag in AppSettings.Current.Display.Favourites ?? new List<string>())
+            foreach (string tag in AppSettings.Current.Display.Favourites ?? ClipX1Favourites())
                 if (!list.Contains(tag) && CanBeFavourite(tag)) list.Add(tag);
             // Up to the most any size shows, from the defaults (a combined button only once earned)
             foreach (string tag in DefaultFavourites)
@@ -165,6 +168,67 @@ namespace ClipX2
             }
             WireToolButton(b, tag);
             return b;
+        }
+
+        /************ ClipX 1's usage ************/
+
+        private const string ClipX1Stats = @"Software\VB and VBA Program Settings\ClipX-Stats";
+
+        /// <summary>ClipX 1's tools that are one tool in ClipX 2 (their uses added together).</summary>
+        private static string ClipX2Tag(string clipX1Tag) => clipX1Tag switch
+        {
+            "chGRA" => "chSPE", // Spelling & Grammar: one checker
+            "foUNI" => "foIND", // Unindent: Indent and Unindent
+            "edREP" => "edSRC", // Replace and Search: one Find & Replace (its button)
+            _ => clipX1Tag,
+        };
+
+        /// <summary>
+        /// ClipX 1's own uses of each tool, by ClipX 2 tag: its total uses (ClipX-Stats\TotUsage)
+        /// less those in PowerButtons (TotPBUsage). Null if ClipX 1 kept none on this computer.
+        /// </summary>
+        private static Dictionary<string, int> ClipX1Uses()
+        {
+            try
+            {
+                using var total = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ClipX1Stats + @"\TotUsage");
+                if (total == null) return null;
+                using var inButtons = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ClipX1Stats + @"\TotPBUsage");
+                int Count(Microsoft.Win32.RegistryKey key, string name) =>
+                    key != null && int.TryParse(Convert.ToString(key.GetValue(name), System.Globalization.CultureInfo.InvariantCulture), out int n) ? n : 0;
+                var uses = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (string name in total.GetValueNames())
+                {
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    string tag = ClipX2Tag(name.Trim());
+                    int own = Math.Max(0, Count(total, name) - Count(inButtons, name));
+                    uses[tag] = (uses.TryGetValue(tag, out int had) ? had : 0) + own;
+                }
+                return uses;
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException || ex is UnauthorizedAccessException || ex is System.IO.IOException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The first Favourites from ClipX 1's usage: its most used tools that ClipX 2 has buttons
+        /// for, most used first (a combined button by its parts' uses, once they reach
+        /// <see cref="CandidateUses"/>), up to <see cref="MaxFavourites"/>; equals in the defaults'
+        /// order. Empty if ClipX 1 kept no statistics (then the defaults).
+        /// </summary>
+        private List<string> ClipX1Favourites()
+        {
+            Dictionary<string, int> uses = ClipX1Uses();
+            if (uses == null) return new List<string>();
+            int Uses(string tag) => uses.TryGetValue(tag, out int n) ? n : 0;
+            int ScoreOf(string tag) => CombinationFor(tag) is Combination c ? c.Parts.Sum(Uses) : Uses(tag);
+            int Order(string tag) { int i = Array.IndexOf(DefaultFavourites, tag); return i < 0 ? int.MaxValue : i; }
+            return uses.Keys.Concat(Combinations.Select(c => c.Tag)).Distinct()
+                .Where(t => CanBeFavourite(t) && (CombinationFor(t) == null ? ScoreOf(t) > 0 : ScoreOf(t) >= CandidateUses))
+                .OrderByDescending(ScoreOf).ThenBy(Order).ThenBy(t => t, StringComparer.Ordinal)
+                .Take(MaxFavourites).ToList();
         }
 
         /************ Layout ************/

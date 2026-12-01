@@ -192,6 +192,7 @@ namespace ClipX2.UI
         private static PowerTask TaskFrom(Key action, Dictionary<int, PowerButton> bySlot)
         {
             string tag = action.Value("Token").Trim();
+            if (tag == "chGRA") tag = "chSPE"; // ClipX 2 checks spelling and grammar together: one tool
             var p = Details(action.Value("Details"));
             int dlg = (int)Number(action.Value("DlgOption"), 1);
             bool unindent = tag == "foUNI"; // ClipX 1's Unindent: Indent and Unindent, set to Unindent
