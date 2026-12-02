@@ -124,13 +124,14 @@ The open items from `ClipX2 checklist.md` (done items left out). Items for later
 ## To Do
 - [ ] Help - finish
 - [ ] Updates
-- [ ] Style tool
-- [ ] Insert e.g. date and auto-correct/auto-abbrev
+- [x] Style tool
+- [x] Insert e.g. date and auto-correct/auto-abbrev
 - [ ] Upload usage
 - [ ] SVG icons - redo
-- [ ] Install Segoe Fluent Icons font
 - [ ] Consider Zoom
 - [ ] Code signing
+- [ ] API Documentation
+- [ ] Tidy up GitHub -- too many documents up there
 
 ## Known issues
 

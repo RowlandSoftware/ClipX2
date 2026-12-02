@@ -494,6 +494,7 @@ namespace ClipX2.UI
                 case "edREP": return FindReplaceRunner.LastUsed(search: false);
                 case "pbINS": return "";
                 case "pbPBT": return null; // chosen in the options
+                case "pbEXP": return AutoExpandRunner.Last;
                 case "stFNT": return "Segoe UI";
                 case "stSIZ": return 11f;
                 case "stHDG": return 1;
@@ -605,6 +606,20 @@ namespace ClipX2.UI
                     combo.SelectedIndex = at;
                     _optionsHost.Controls.Add(combo);
                     _readOptions = () => combo.SelectedIndex >= 0 ? others[combo.SelectedIndex].Id : (object)null;
+                    break;
+                case "pbEXP":
+                    label.Text = "Expand abbreviations with the always-on set and:";
+                    var sets = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Bounds = new Rectangle(0, 32, 320, 28) };
+                    var choices = new List<string> { AutoExpandRunner.Last, AutoExpandRunner.Ask, AutoExpandRunner.None };
+                    choices.AddRange(AppSettings.Current.AutoExpand.Sets.Select(x => x.Id.ToString()));
+                    string own = t.Options as string ?? AutoExpandRunner.Last;
+                    if (!choices.Contains(own)) choices.Add(own); // a deleted set: shown as such until changed
+                    foreach (string choice in choices) sets.Items.Add(AutoExpandRunner.Describe(choice));
+                    sets.SelectedIndex = choices.IndexOf(own);
+                    var setsNote = new Label { AutoSize = true, Location = new Point(332, 36), ForeColor = SystemColors.GrayText, Text = "Sets: Settings, General, Auto-Expand…" };
+                    _optionsHost.Controls.Add(sets);
+                    _optionsHost.Controls.Add(setsNote);
+                    _readOptions = () => choices[Math.Max(0, sets.SelectedIndex)];
                     break;
                 case "stFNT":
                     label.Text = "Font:";

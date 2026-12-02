@@ -543,7 +543,16 @@ namespace ClipX2
         private void ShowOptions(OptionsPage page)
         {
             string language = ResolveLanguage(AppSettings.Current.Spelling.Language);
-            using var dialog = new OptionsDialog(page) { CurrentLanguage = language };
+            using var dialog = new OptionsDialog(page)
+            {
+                CurrentLanguage = language,
+                Speller = () => _spellLoading,
+                RunAutoExpand = set => // Auto-Expand's Run now: on the text behind the dialog
+                {
+                    UsageStatistics.Record(AutoExpandRunner.Tag);
+                    ShowStatus(AutoExpandRunner.Run(richTextBox1, set));
+                },
+            };
             dialog.Applied += (s, e) =>
             {
                 ApplyDisplaySettings();

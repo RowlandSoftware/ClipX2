@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -91,6 +92,9 @@ namespace ClipX2.UI
         /// <summary>Smart sort: word or letter by letter, comma, brackets, Mc, St, numbers, case, duplicates (NISO TR03 by default).</summary>
         public ClipX2.TextEngine.SmartSortOptions SmartSort { get; set; } = new ClipX2.TextEngine.SmartSortOptions();
 
+        /// <summary>Auto-Expand: the always-on set, the named sets and the one last run.</summary>
+        public AutoExpandSettings AutoExpand { get; set; } = new AutoExpandSettings();
+
         /// <summary>The PowerButtons, in the order shown (Alt+1… run the first nine).</summary>
         public System.Collections.Generic.List<PowerButton> PowerButtons { get; set; } = new System.Collections.Generic.List<PowerButton>();
 
@@ -157,6 +161,8 @@ namespace ClipX2.UI
                 s.AlphaSort ??= new ClipX2.TextEngine.AlphaSortOptions();
                 s.NumberSort ??= new ClipX2.TextEngine.NumberSortOptions();
                 s.SmartSort ??= new ClipX2.TextEngine.SmartSortOptions();
+                s.AutoExpand ??= new AutoExpandSettings();
+                s.AutoExpand.Tidy();
                 s.PowerButtons ??= new System.Collections.Generic.List<PowerButton>();
                 s.PowerButtons.RemoveAll(b => b == null);
                 foreach (PowerButton b in s.PowerButtons)
@@ -280,6 +286,64 @@ namespace ClipX2.UI
     }
 
     /// <summary>How the text is shown (ClipX 1's Display page).</summary>
+    /// <summary>
+    /// Auto-Expand (Settings, General): abbreviations expanded in one go. The always-on set runs
+    /// every time, before the named set chosen (whose abbreviations win where both have one).
+    /// </summary>
+    public sealed class AutoExpandSettings
+    {
+        public ClipX2.TextEngine.Expansion.ExpansionSet Always { get; set; } = DefaultAlways();
+        public System.Collections.Generic.List<ClipX2.TextEngine.Expansion.ExpansionSet> Sets { get; set; } = new System.Collections.Generic.List<ClipX2.TextEngine.Expansion.ExpansionSet>();
+        /// <summary>The named set last run (Run now, or a PowerButton's), or null for none: the always-on set alone.</summary>
+        public Guid? LastSet { get; set; }
+
+        /// <summary>The always-on set to start with: today's date and the time.</summary>
+        public static ClipX2.TextEngine.Expansion.ExpansionSet DefaultAlways() => new ClipX2.TextEngine.Expansion.ExpansionSet
+        {
+            Name = AlwaysName,
+            Entries =
+            {
+                new ClipX2.TextEngine.Expansion.ExpansionEntry { Abbreviation = "/dat", Replacement = "{d MMM yyyy}" },
+                new ClipX2.TextEngine.Expansion.ExpansionEntry { Abbreviation = "/tim", Replacement = "{HH:mm}" },
+            },
+        };
+
+        public const string AlwaysName = "Always (runs every time)";
+
+        /// <summary>The named set with this Id, or null.</summary>
+        public ClipX2.TextEngine.Expansion.ExpansionSet Find(Guid? id) => id == null ? null : Sets.Find(x => x.Id == id.Value);
+
+        /// <summary>Nothing missing after reading a file written by hand or by an older ClipX.</summary>
+        public void Tidy()
+        {
+            Always ??= DefaultAlways();
+            Sets ??= new System.Collections.Generic.List<ClipX2.TextEngine.Expansion.ExpansionSet>();
+            Sets.RemoveAll(x => x == null);
+            foreach (var set in Sets.Prepend(Always))
+            {
+                set.Name ??= "";
+                set.Entries ??= new System.Collections.Generic.List<ClipX2.TextEngine.Expansion.ExpansionEntry>();
+                set.Entries.RemoveAll(e => e == null);
+                foreach (var e in set.Entries)
+                {
+                    e.Abbreviation ??= "";
+                    e.Replacement ??= "";
+                    e.Forms ??= new System.Collections.Generic.List<ClipX2.TextEngine.Expansion.ExpansionForm>();
+                    e.Forms.RemoveAll(f => f == null);
+                }
+            }
+            Always.Name = AlwaysName;
+            if (Find(LastSet) == null) LastSet = null;
+        }
+
+        public AutoExpandSettings Clone() => new AutoExpandSettings
+        {
+            Always = Always.Clone(),
+            Sets = Sets.ConvertAll(x => x.Clone()),
+            LastSet = LastSet,
+        };
+    }
+
     public sealed class DisplaySettings
     {
         /// <summary>The font for plain text (rich text keeps its own fonts).</summary>
@@ -292,6 +356,8 @@ namespace ClipX2.UI
         public bool UseFixedFont { get; set; }
         /// <summary>Wrap long lines in the window (display only: the text itself is unchanged).</summary>
         public bool WordWrap { get; set; } = true;
+        /// <summary>The text's zoom, a percentage (display only; the strip under the PowerButtons, or Ctrl+mouse wheel).</summary>
+        public int Zoom { get; set; } = 100;
         /// <summary>The Favourites buttons' icon size in pixels: 40 Large, 32 Medium, 24 Small, 20 Very small (two rows); see FavouriteSizes.</summary>
         public int FavouritesIcon { get; set; } = FavouriteSizes.LargeIcon;
         /// <summary>The Favourites in order, by tool tag (the first as many as fit are shown); null: not yet arranged (Form1.Favourites.cs).</summary>

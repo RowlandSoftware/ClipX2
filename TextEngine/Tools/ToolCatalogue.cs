@@ -60,6 +60,7 @@ namespace ClipX2.TextEngine.Tools
             new ToolInfo("pbINS", "Insert text", Extras, ToolKind.Editor, typeof(string), "Insert text at cursor position", true),
             new ToolInfo("pbDEL", "Delete selected text", Extras, ToolKind.Editor, null, "Delete the selected text (if any)", true),
             new ToolInfo("pbPBT", "PowerButton", Extras, ToolKind.Editor, typeof(string), "Include another PowerButton in this one", true),
+            new ToolInfo("pbEXP", "Auto-Expand", Extras, ToolKind.Editor, typeof(string), "Expand abbreviations (AB → Alice Brown, /dat → today's date): the always-on set and a named one (Settings, General, Auto-Expand…)", true),
 
             new ToolInfo("stFNT", "Font", Styles, ToolKind.Editor, typeof(string), "Font of the selected text (rich text)"),
             new ToolInfo("stSIZ", "Font size", Styles, ToolKind.Editor, typeof(float), "Font size of the selected text, in points (rich text)"),

@@ -23,7 +23,7 @@ Then commence interactive check, highlighting adverbs, successive sentences star
 - Needs list!
 - 1. Wishy-washy words. Words like “could,” “might,” and “maybe” are indefinite in their meaning. more, poor, good, excellent, some, large, better, considerable - ambiguous.
 - 2. Telling words. Words like "felt," "saw," or "knew," you may be telling instead of showing.
-- 3. Intensifiers. "very", "so", "really"
+- 3. Intensifiers. "very", "so", "really". See "K:\andrew\Development\VisualStudioProjects\ClipX2\Documents\Instead of 'very'.txt"
 - 4. Repeating reverse sentence constructions. E.g. starting three sentences in a row with "-ing" words
 
 ## Pronoun Overload
@@ -48,7 +48,7 @@ Then commence interactive check, highlighting adverbs, successive sentences star
 
 ## Repetition
 - words, phrases
-- oft-repeated phrases or similar sentence structures. E.g. starting three sentences in your chapter with “Suddenly” or “Before (s)he knew it.” 
+- oft-repeated phrases or similar sentence structures. E.g. starting three sentences in your chapter with “Suddenly” or “Before [(s)he|Fred] knew it.” 
 
 ## Dialogue Tags
 - technically incorrect to use anything but synonyms for said

@@ -253,6 +253,7 @@ namespace ClipX2
                 case "pbINS": box.SelectedText = options as string ?? ""; break;
                 case "pbDEL": if (box.SelectionLength > 0) box.SelectedText = ""; break;
                 case "pbPBT": if (options is Guid inner) RunPowerButton(inner.ToString()); break;
+                case "pbEXP": ShowStatus(AutoExpandRunner.RunChoice(box, options as string, this)); break; // Auto-Expand (UI/AutoExpand)
 
                 default:
                     if (RunStyleTool(tag, options, how)) break; // the Styles tab (Form1.Styles.cs)

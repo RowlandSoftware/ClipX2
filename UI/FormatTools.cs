@@ -175,6 +175,10 @@ namespace ClipX2.UI
                 : done + (odd == 1 ? "; a paragraph has" : $"; {odd} paragraphs have") + " unpaired double quotes (fine if a quotation runs on)";
         }
 
+        /// <summary>Auto-Expand: the abbreviations in the selection, or all the text, expanded. The number expanded.</summary>
+        public static int Expand(ClipXRichTextBox box, ClipX2.TextEngine.Expansion.Expander expander) =>
+            InPlace(box, (t, f, e) => expander.Expand(t, f, e, DateTime.Now));
+
         public static string RegulariseLineEnds(ClipXRichTextBox box)
         {
             int n = InPlace(box, (t, f, e) => Typography.RegulariseLineEnds(t, f, e));

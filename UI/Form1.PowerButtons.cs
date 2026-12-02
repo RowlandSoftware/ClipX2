@@ -21,6 +21,8 @@ namespace ClipX2
         private const string PowerButtonTagPrefix = "powerbutton:";
 
         private PowerButtonBar _powerBar;
+        /// <summary>The text's zoom, under the PowerButtons (it widens with them and shows more).</summary>
+        private ZoomStrip _zoomStrip;
 
         private static List<PowerButton> PowerButtons => AppSettings.Current.PowerButtons;
 
@@ -28,6 +30,7 @@ namespace ClipX2
         {
             _powerBar = new PowerButtonBar { Dock = DockStyle.Fill };
             panel2.Controls.Add(_powerBar);
+            InitZoom();
             _powerBar.SetButtons(PowerButtons);
             _powerBar.RunRequested += (s, b) => RunPowerButton(b);
             _powerBar.EditRequested += (s, b) => EditPowerButton(b);
@@ -40,6 +43,27 @@ namespace ClipX2
             _panels.ViewHidden += (s, view) => PanelHiddenDuringRun(view);
             _panels.ConfirmClose = ConfirmPanelClose;
             SetPowerButtonColumns(AppSettings.Current.PowerButtonColumns, save: false);
+        }
+
+        /// <summary>
+        /// The zoom strip at the foot of the PowerButton panel, the status bar's height; the
+        /// editor's zoom follows it, and it follows Ctrl+mouse wheel in the editor. Remembered
+        /// (Display settings).
+        /// </summary>
+        private void InitZoom()
+        {
+            _zoomStrip = new ZoomStrip { Dock = DockStyle.Bottom, Height = toolStrip3.Height - 4, Zoom = AppSettings.Current.Display.Zoom };
+            panel2.Controls.Add(_zoomStrip); // added after the PowerButtons, so docked first: the buttons fill what's left
+            richTextBox1.ZoomPercent = _zoomStrip.Zoom;
+            _zoomStrip.ZoomChanged += (s, e) => { richTextBox1.ZoomPercent = _zoomStrip.Zoom; SaveZoom(); };
+            richTextBox1.ZoomChangedInEditor += (s, e) => { _zoomStrip.Zoom = richTextBox1.ZoomPercent; SaveZoom(); };
+        }
+
+        private void SaveZoom()
+        {
+            if (AppSettings.Current.Display.Zoom == richTextBox1.ZoomPercent) return;
+            AppSettings.Current.Display.Zoom = richTextBox1.ZoomPercent;
+            AppSettings.Current.Save();
         }
 
         /// <summary>Widens or narrows the PowerButton panel (its left edge moves; the text box gives or takes the room).</summary>

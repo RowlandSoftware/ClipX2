@@ -257,8 +257,61 @@ public class ClipXRichTextBox : RichTextBox
     protected override void OnVScroll(EventArgs e) { base.OnVScroll(e); if (HasMarker) Invalidate(); }
     protected override void OnHScroll(EventArgs e) { base.OnHScroll(e); if (HasMarker) Invalidate(); }
 
+    /************ Zoom ************/
+
+    private const int EM_GETZOOM = 0x04E0, EM_SETZOOM = 0x04E1;
+    [DllImport("user32.dll", EntryPoint = "SendMessage")]
+    private static extern IntPtr SendMessageRef(IntPtr hWnd, int msg, ref int wParam, ref int lParam);
+
+    private int _zoom = 100;
+
+    /// <summary>
+    /// The zoom, as a percentage (display only). Kept: RichEdit drops its zoom when new text is
+    /// loaded, so it is put back whenever the text changes or the window is made again.
+    /// </summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int ZoomPercent
+    {
+        get => _zoom;
+        set
+        {
+            _zoom = Math.Max(25, Math.Min(400, value));
+            ApplyZoom();
+        }
+    }
+
+    /// <summary>The zoom was changed in the editor itself (Ctrl+mouse wheel).</summary>
+    public event EventHandler ZoomChangedInEditor;
+
+    /// <summary>RichEdit's own zoom, as a percentage (100 when it has none).</summary>
+    private int CurrentZoom()
+    {
+        if (!IsHandleCreated) return _zoom;
+        int num = 0, den = 0;
+        SendMessageRef(Handle, EM_GETZOOM, ref num, ref den);
+        return num <= 0 || den <= 0 ? 100 : (int)Math.Round(num * 100.0 / den);
+    }
+
+    private void ApplyZoom()
+    {
+        if (!IsHandleCreated || CurrentZoom() == _zoom) return;
+        // straight to RichEdit: WinForms' ZoomFactor skips a value it thinks is set already
+        SendMessageInt(Handle, EM_SETZOOM, (IntPtr)(_zoom == 100 ? 0 : _zoom), (IntPtr)(_zoom == 100 ? 0 : 100));
+    }
+
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == WM_MOUSEWHEEL && (ModifierKeys & Keys.Control) != 0) // Ctrl+wheel: RichEdit zooms; follow it
+        {
+            base.WndProc(ref m);
+            int raw = CurrentZoom(), now = Math.Max(25, Math.Min(400, raw));
+            bool changed = now != _zoom;
+            _zoom = now;
+            if (raw != now) ApplyZoom(); // within ClipX's 25–400 %
+            if (changed) ZoomChangedInEditor?.Invoke(this, EventArgs.Empty);
+            if (HasMarker) Invalidate();
+            return;
+        }
         if (HasMarker && (m.Msg == WM_VSCROLL || m.Msg == WM_HSCROLL || m.Msg == WM_MOUSEWHEEL || m.Msg == WM_MOUSEHWHEEL))
         {
             base.WndProc(ref m);
@@ -381,6 +434,7 @@ public class ClipXRichTextBox : RichTextBox
 
     protected override void OnTextChanged(EventArgs e)
     {
+        ApplyZoom(); // new text drops RichEdit's zoom
         _hasTable = null; // look again when next asked
         ClearMarker(); // its position would be stale
         base.OnTextChanged(e);
@@ -1660,6 +1714,7 @@ public class ClipXRichTextBox : RichTextBox
         SendMessage(Handle, EM_SETUNDOLIMIT, (IntPtr)UndoLimit, IntPtr.Zero);
         SendMessage(Handle, EM_SETTYPOGRAPHYOPTIONS, (IntPtr)TO_ADVANCEDTYPOGRAPHY, (IntPtr)TO_ADVANCEDTYPOGRAPHY);
         ApplyWordSelection();
+        ApplyZoom();
     }
 
     /// <summary>0xRRGGBB to the editor's COLORREF (0x00BBGGRR).</summary>

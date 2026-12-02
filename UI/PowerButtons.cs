@@ -139,6 +139,7 @@ namespace ClipX2.UI
             "edSRC" or "edREP" => typeof(FindReplaceTask),
             "pbINS" => typeof(string),      // the text inserted
             "pbPBT" => typeof(Guid),        // the PowerButton included
+            "pbEXP" => typeof(string),      // Auto-Expand's set: its Id, or none / ask / last
             "stFNT" => typeof(string),      // font name
             "stSIZ" => typeof(float),       // points
             "stHDG" => typeof(int),         // 0 = Normal, 1–6
@@ -151,7 +152,7 @@ namespace ClipX2.UI
         public static bool HasOptions(string tag) => OptionsType(tag) != null;
 
         /// <summary>Only Own makes sense: the tool has no last-used options to fall back on (Insert text, include a PowerButton).</summary>
-        public static bool MustBeOwn(string tag) => tag is "pbINS" or "pbPBT";
+        public static bool MustBeOwn(string tag) => tag is "pbINS" or "pbPBT" or "pbEXP"; // Auto-Expand: Ask and Last are in its own list
 
         /// <summary>The tool has a side panel to ask with (an "Ask" task shows it; its Apply carries on).</summary>
         public static bool CanAsk(string tag) => tag is "foIND" or "foUNI" or "foWRP" or "foREM" or "liBUL" or "liNUM" or "liREN" or "edSRC" or "edREP" or "soALP" or "soNUM" or "soSMA";

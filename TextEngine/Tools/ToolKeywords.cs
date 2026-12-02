@@ -12,6 +12,9 @@ namespace ClipX2.TextEngine.Tools
     {
         private static readonly Dictionary<string, string[]> Words = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
+            // PowerButton extras
+            ["pbEXP"] = new[] { "auto expand", "autoexpand", "expand abbreviations", "abbreviations", "shortcuts", "text expander", "autocorrect", "initials", "macros", "snippets" },
+
             // Change case
             ["ccUPP"] = new[] { "capitals", "caps", "all caps", "uppercase", "capitalise everything", "capitalize", "shout", "block capitals" },
             ["ccLOW"] = new[] { "lowercase", "small letters", "no capitals", "remove capitals", "decapitalise", "uncapitalize", "lower" },

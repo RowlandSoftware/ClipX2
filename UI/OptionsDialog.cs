@@ -45,6 +45,27 @@ namespace ClipX2.UI
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public string CurrentLanguage { get; set; } = "en_GB";
 
+        /// <summary>Runs Auto-Expand on ClipX's text (its Run now), with a named set or null for the always-on set alone.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public Action<ClipX2.TextEngine.Expansion.ExpansionSet> RunAutoExpand { get; set; }
+
+        /// <summary>The spelling dictionary, if loaded (Auto-Expand's Forms… puts real words first).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public Func<System.Threading.Tasks.Task<ClipX2.TextEngine.Spelling.SpellChecker>> Speller { get; set; }
+
+        /// <summary>Auto-Expand's sets, in their own window; saved at once on its OK or Run now.</summary>
+        private void EditAutoExpand()
+        {
+            var loading = Speller?.Invoke();
+            Func<string, bool> isWord = loading != null && loading.Status == System.Threading.Tasks.TaskStatus.RanToCompletion && loading.Result != null
+                ? loading.Result.IsCorrect : (Func<string, bool>)null;
+            using var dialog = new AutoExpandDialog(AppSettings.Current.AutoExpand.Clone(), isWord);
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            AppSettings.Current.AutoExpand = dialog.Settings;
+            AppSettings.Current.Save();
+            if (dialog.RunNow) RunAutoExpand?.Invoke(dialog.RunSet);
+        }
+
         /// <summary>The help page for a Settings page: help.php?id=optGEN and so on (the web site's helpoptGEN.html).</summary>
         private string HelpTag(TabPage page) =>
             page == tabGeneral ? "optGEN"
@@ -92,6 +113,7 @@ namespace ClipX2.UI
             buttonExport.Click += (s, e) => ExportSettings();
             buttonExportPowerButtons.Click += (s, e) => ExportPowerButtons();
             buttonImport.Click += (s, e) => ImportSettings();
+            buttonAutoExpand.Click += (s, e) => EditAutoExpand();
 
             // Spelling
             listViewDictionaries.SelectedIndexChanged += (s, e) => UpdateDictionaryButtons();

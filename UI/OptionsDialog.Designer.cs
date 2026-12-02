@@ -25,6 +25,8 @@ namespace ClipX2.UI
             labelExportNote = new System.Windows.Forms.Label();
             checkBoxHideFormattingWarning = new System.Windows.Forms.CheckBox();
             checkBoxWholeWords = new System.Windows.Forms.CheckBox();
+            buttonAutoExpand = new System.Windows.Forms.Button();
+            labelAutoExpand = new System.Windows.Forms.Label();
             tabDisplay = new System.Windows.Forms.TabPage();
             labelFontIntro = new System.Windows.Forms.Label();
             radioProportional = new System.Windows.Forms.RadioButton();
@@ -131,6 +133,8 @@ namespace ClipX2.UI
             tabGeneral.Controls.Add(labelExportNote);
             tabGeneral.Controls.Add(checkBoxHideFormattingWarning);
             tabGeneral.Controls.Add(checkBoxWholeWords);
+            tabGeneral.Controls.Add(buttonAutoExpand);
+            tabGeneral.Controls.Add(labelAutoExpand);
             tabGeneral.Location = new System.Drawing.Point(4, 26);
             tabGeneral.Name = "tabGeneral";
             tabGeneral.Padding = new System.Windows.Forms.Padding(3);
@@ -214,6 +218,25 @@ namespace ClipX2.UI
             checkBoxWholeWords.TabIndex = 7;
             checkBoxWholeWords.Text = "When selecting with the mouse, automatically select whole &words";
             checkBoxWholeWords.UseVisualStyleBackColor = true;
+            // 
+            // buttonAutoExpand
+            // 
+            buttonAutoExpand.Location = new System.Drawing.Point(16, 276);
+            buttonAutoExpand.Name = "buttonAutoExpand";
+            buttonAutoExpand.Size = new System.Drawing.Size(170, 30);
+            buttonAutoExpand.TabIndex = 9;
+            buttonAutoExpand.Text = "Auto-E&xpand…";
+            toolTip.SetToolTip(buttonAutoExpand, "Abbreviations expanded in one go: AB → Alice Brown, /dat → today's date");
+            buttonAutoExpand.UseVisualStyleBackColor = true;
+            // 
+            // labelAutoExpand
+            // 
+            labelAutoExpand.ForeColor = System.Drawing.SystemColors.GrayText;
+            labelAutoExpand.Location = new System.Drawing.Point(196, 276);
+            labelAutoExpand.Name = "labelAutoExpand";
+            labelAutoExpand.Size = new System.Drawing.Size(400, 40);
+            labelAutoExpand.TabIndex = 10;
+            labelAutoExpand.Text = "Your abbreviations and the sets they're in. Expand them with Run now there, or with a PowerButton.";
             // 
             // tabDisplay
             // 
@@ -972,6 +995,8 @@ namespace ClipX2.UI
         private System.Windows.Forms.Label labelExportNote;
         private System.Windows.Forms.CheckBox checkBoxHideFormattingWarning;
         private System.Windows.Forms.CheckBox checkBoxWholeWords;
+        private System.Windows.Forms.Button buttonAutoExpand;
+        private System.Windows.Forms.Label labelAutoExpand;
         private System.Windows.Forms.TabPage tabSpelling;
         private System.Windows.Forms.Label labelDictionaries;
         private System.Windows.Forms.Label labelFind;

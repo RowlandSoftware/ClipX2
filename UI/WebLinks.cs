@@ -24,6 +24,10 @@ namespace ClipX2.UI
         public static bool OpenHelp(string tag, IWin32Window owner = null) =>
             Open(string.IsNullOrEmpty(tag) ? HelpIndex : HelpFor(tag), owner);
 
+        /// <summary>Opens a section of a tool's help page: help.php?id=pbEXP#forms.</summary>
+        public static bool OpenHelp(string tag, string section, IWin32Window owner) =>
+            Open(HelpFor(tag) + (string.IsNullOrEmpty(section) ? "" : "#" + Uri.EscapeDataString(section)), owner);
+
         /// <summary>Opens <paramref name="url"/> in the default browser. False if it couldn't be.</summary>
         public static bool Open(string url, IWin32Window owner = null)
         {
