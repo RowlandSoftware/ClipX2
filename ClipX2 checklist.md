@@ -508,3 +508,11 @@ Dictionaries\th_en_US_v2.dat/.idx: LibreOffice's English thesaurus (MyThes forma
 - [x] Fit width left out: with word wrap on, lines already fit at any zoom
 - [ ] Not tried on screen yet; Ctrl+mouse wheel following not tested (needs a real Ctrl key)
 - [x] SegoeFluentIcons.ttf: its licence doesn't allow passing it on (2 Dec). Remove it from the project folder and its Copy if newer entry in ClipX2.csproj, so it isn't shipped
+
+### Usage sharing (3 Dec 2026)
+- [x] Asked on first run (UI/UsageConsentDialog, Designer form): "Help improve ClipX?", what is sent, a link to the privacy page, "You can change this at any time: Settings, General"; Yes, share / No, thanks (closing it counts as No). AppSettings.ShareUsage: null not asked, false, true
+- [x] Settings, General: "Share anonymous usage data with RowlandSoftware" and the link "What is sent, and privacy" (https://rowlandsoftware.com/ClipX2/privacy.php). Unticked and never asked: still asked at the next start
+- [x] usage.json: the install ID (a random GUID made on first run; also in HKCU\Software\RowlandSoftware\ClipX2\InstallId, each restoring the other if lost); uses by local calendar day and tool, [all, of which in PowerButtons], kept up to 2 years; the batch being sent (Pending); LastUpload; LastUploadError
+- [x] UI/UsageUploader.cs: 20 s after start, if sharing is on and 30 days have passed since the last upload (or the first use), the daily counts are frozen into a batch with a new upload ID and sent (schema 2: install, upload, version, os, windows, language, from, to, days). Redirects followed by sending again (rowlandsoftware.com's 301). Confirmed (200, ok): the batch goes. 400: refused, dropped, reason kept. Anything else (offline, 429, 5xx): kept and sent again, identical, at the next start; meanwhile new uses are counted afresh
+- [x] Tested against a server on this PC: 301 followed, 503 then 200 (the same body both times, so no double count), 400 refused, nothing sent when there's nothing new; the registry copy of the ID matches. The real site wasn't contacted
+- [ ] Server side (Website session): usage.php, schema, queries for schema 2 (daily rows); Andrew to set up the database and upload the files, then try a real upload (force one by setting LastUpload back in usage.json)

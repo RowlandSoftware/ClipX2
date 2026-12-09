@@ -114,6 +114,7 @@ namespace ClipX2.UI
             buttonExportPowerButtons.Click += (s, e) => ExportPowerButtons();
             buttonImport.Click += (s, e) => ImportSettings();
             buttonAutoExpand.Click += (s, e) => EditAutoExpand();
+            linkPrivacy.LinkClicked += (s, e) => WebLinks.Open(UsageUploader.PrivacyPage, this);
 
             // Spelling
             listViewDictionaries.SelectedIndexChanged += (s, e) => UpdateDictionaryButtons();
@@ -164,6 +165,7 @@ namespace ClipX2.UI
             comboFavouritesSize.SelectedItem = FavouriteSizes.For(d.FavouritesIcon);
             checkBoxHideFormattingWarning.Checked = AppSettings.Current.HideFormattingLossWarning;
             checkBoxWholeWords.Checked = AppSettings.Current.WholeWordMouseSelection;
+            checkBoxShareUsage.Checked = AppSettings.Current.ShareUsage == true;
 
             SpellingSettings sp = all.Spelling;
             checkBoxIgnoreUppercase.Checked = sp.IgnoreUppercase;
@@ -221,6 +223,7 @@ namespace ClipX2.UI
             if (comboFavouritesSize.SelectedItem is FavouriteSizes.Choice favourites) d.FavouritesIcon = favourites.Icon;
             all.HideFormattingLossWarning = checkBoxHideFormattingWarning.Checked;
             all.WholeWordMouseSelection = checkBoxWholeWords.Checked;
+            if (all.ShareUsage != null || checkBoxShareUsage.Checked) all.ShareUsage = checkBoxShareUsage.Checked; // unticked and never asked: still asked at the next start
 
             SpellingSettings sp = all.Spelling;
             sp.IgnoreUppercase = checkBoxIgnoreUppercase.Checked;

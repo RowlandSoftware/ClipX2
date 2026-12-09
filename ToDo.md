@@ -125,10 +125,12 @@ The open items from `ClipX2 checklist.md` (done items left out). Items for later
 - [ ] Help - finish
 - [ ] Updates
 - [x] Style tool
+	- [ ] Clichés (Does LangTool do this?)
 - [x] Insert e.g. date and auto-correct/auto-abbrev
+- [ ] Ctrl-? tool
 - [ ] Upload usage
 - [ ] SVG icons - redo
-- [ ] Consider Zoom
+- [x] Zoom
 - [ ] Code signing
 - [ ] API Documentation
 - [ ] Tidy up GitHub -- too many documents up there

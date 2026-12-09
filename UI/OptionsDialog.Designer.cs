@@ -26,6 +26,8 @@ namespace ClipX2.UI
             checkBoxHideFormattingWarning = new System.Windows.Forms.CheckBox();
             checkBoxWholeWords = new System.Windows.Forms.CheckBox();
             buttonAutoExpand = new System.Windows.Forms.Button();
+            checkBoxShareUsage = new System.Windows.Forms.CheckBox();
+            linkPrivacy = new System.Windows.Forms.LinkLabel();
             labelAutoExpand = new System.Windows.Forms.Label();
             tabDisplay = new System.Windows.Forms.TabPage();
             labelFontIntro = new System.Windows.Forms.Label();
@@ -135,6 +137,8 @@ namespace ClipX2.UI
             tabGeneral.Controls.Add(checkBoxWholeWords);
             tabGeneral.Controls.Add(buttonAutoExpand);
             tabGeneral.Controls.Add(labelAutoExpand);
+            tabGeneral.Controls.Add(checkBoxShareUsage);
+            tabGeneral.Controls.Add(linkPrivacy);
             tabGeneral.Location = new System.Drawing.Point(4, 26);
             tabGeneral.Name = "tabGeneral";
             tabGeneral.Padding = new System.Windows.Forms.Padding(3);
@@ -237,6 +241,27 @@ namespace ClipX2.UI
             labelAutoExpand.Size = new System.Drawing.Size(400, 40);
             labelAutoExpand.TabIndex = 10;
             labelAutoExpand.Text = "Your abbreviations and the sets they're in. Expand them with Run now there, or with a PowerButton.";
+            // 
+            // checkBoxShareUsage
+            // 
+            checkBoxShareUsage.AutoSize = true;
+            checkBoxShareUsage.Location = new System.Drawing.Point(16, 336);
+            checkBoxShareUsage.Name = "checkBoxShareUsage";
+            checkBoxShareUsage.Size = new System.Drawing.Size(340, 23);
+            checkBoxShareUsage.TabIndex = 11;
+            checkBoxShareUsage.Text = "&Share anonymous usage data with RowlandSoftware";
+            toolTip.SetToolTip(checkBoxShareUsage, "About once a month: how often each tool was used, by day; never any of your text");
+            checkBoxShareUsage.UseVisualStyleBackColor = true;
+            // 
+            // linkPrivacy
+            // 
+            linkPrivacy.AutoSize = true;
+            linkPrivacy.Location = new System.Drawing.Point(34, 362);
+            linkPrivacy.Name = "linkPrivacy";
+            linkPrivacy.Size = new System.Drawing.Size(170, 19);
+            linkPrivacy.TabIndex = 12;
+            linkPrivacy.TabStop = true;
+            linkPrivacy.Text = "What is sent, and privacy";
             // 
             // tabDisplay
             // 
@@ -997,6 +1022,8 @@ namespace ClipX2.UI
         private System.Windows.Forms.CheckBox checkBoxWholeWords;
         private System.Windows.Forms.Button buttonAutoExpand;
         private System.Windows.Forms.Label labelAutoExpand;
+        private System.Windows.Forms.CheckBox checkBoxShareUsage;
+        private System.Windows.Forms.LinkLabel linkPrivacy;
         private System.Windows.Forms.TabPage tabSpelling;
         private System.Windows.Forms.Label labelDictionaries;
         private System.Windows.Forms.Label labelFind;

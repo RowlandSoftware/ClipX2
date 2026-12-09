@@ -1203,7 +1203,7 @@
             toolStripButtonThesaurus.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             toolStripButtonThesaurus.ImageTransparentColor = System.Drawing.Color.Magenta;
             toolStripButtonThesaurus.Name = "toolStripButtonThesaurus";
-            toolStripButtonThesaurus.Size = new System.Drawing.Size(52, 52);
+            toolStripButtonThesaurus.Size = new System.Drawing.Size(23, 52);
             toolStripButtonThesaurus.Tag = "chTHE";
             toolStripButtonThesaurus.Text = "Thesaurus";
             toolStripButtonThesaurus.ToolTipText = "Synonyms for the word at the cursor, to put in its place";
@@ -1546,6 +1546,7 @@
             Controls.Add(tabControl1);
             Controls.Add(panel1);
             Controls.Add(richTextBox1);
+            Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             KeyPreview = true;
             Margin = new System.Windows.Forms.Padding(4);
             MinimumSize = new System.Drawing.Size(500, 200);

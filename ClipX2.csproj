@@ -14,6 +14,7 @@
   </PropertyGroup>
 <PropertyGroup>
   <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  <ApplicationIcon>app.ico</ApplicationIcon>
 </PropertyGroup>
 <ItemGroup>
   <!-- The text engine is its own class library (TextEngine\ClipX2.TextEngine.csproj); do not compile its files here too -->
@@ -55,6 +56,9 @@
   <!-- Toolbar and other icons, drawn from SVG at the size needed (UI\SvgIcons.cs): built into the program as ClipX2.Icons.<name>.svg -->
   <None Remove="icons\*.svg" />
   <EmbeddedResource Include="icons\*.svg" LogicalName="ClipX2.Icons.%(Filename).svg" />
+</ItemGroup>
+<ItemGroup>
+  <Content Include="app.ico" />
 </ItemGroup>
 <ItemGroup>
   <!-- Hunspell dictionaries (.aff/.dic) and the seed personal dictionary -->

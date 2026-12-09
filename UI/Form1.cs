@@ -56,6 +56,7 @@ namespace ClipX2
             InitToolbarSizing(); // the tool groups' toolbars shrink as the window narrows (Form1.Toolbars.cs)
             InitIcons();        // toolbar icons from SVG (Form1.Icons.cs)
             InitPowerButtons(); // the column on the right (Form1.PowerButtons.cs)
+            Shown += (s, e) => BeginInvoke(new Action(ShareUsageAtStart)); // after the window is up
             InitUndo();         // Undo and Redo, across plain / rich switches too (Form1.Undo.cs)
         }
 
@@ -224,6 +225,29 @@ namespace ClipX2
         /// "Confirm close": Copy &amp; Close (the text to the clipboard, as Done; the default), Discard changes,
         /// or Cancel (back to the text).
         /// </summary>
+        /// <summary>
+        /// Usage sharing at startup: the first time, asks whether to share (closing the question
+        /// counts as No); then, if sharing is on and a month has passed, sends the counts in the
+        /// background a little later, so the start isn't slowed (UsageUploader).
+        /// </summary>
+        private async void ShareUsageAtStart()
+        {
+            AppSettings s = AppSettings.Current;
+            if (s.ShareUsage == null)
+            {
+                using (var ask = new UsageConsentDialog())
+                {
+                    ask.ShowDialog(this);
+                    s.ShareUsage = ask.Agreed;
+                }
+                s.Save();
+            }
+            if (s.ShareUsage != true) return;
+            await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(20));
+            if (IsDisposed) return;
+            await UsageUploader.UploadIfDueAsync();
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);

@@ -46,6 +46,13 @@ namespace ClipX2.UI
         /// </summary>
         public bool WholeWordMouseSelection { get; set; }
 
+        /// <summary>
+        /// Share anonymous usage counts with RowlandSoftware (Options, General; asked on first
+        /// run): null, not asked yet; false, no (also if the question was closed); true, yes.
+        /// See <see cref="UsageUploader"/>.
+        /// </summary>
+        public bool? ShareUsage { get; set; }
+
         /// <summary>Quick search's recent searches, latest first (kept short).</summary>
         public System.Collections.Generic.List<string> QuickSearchHistory { get; set; } = new System.Collections.Generic.List<string>();
 

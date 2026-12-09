@@ -173,4 +173,63 @@
         YII=
 </value>
   </data>
+  <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        AAABAAEAICAAAAAAAACoDAAAFgAAACgAAAAgAAAAQAAAAAEAGAAAAAAAgAwAAAAAAAAAAAAAAAAAAAAA
+        AAD/////////////////////////////////////////////////////////////////////////////
+        ///////////////////////////////////////////////////AwMCAgICAgICAgICAgICAgICAgICA
+        gICAgICAgICAgICAgICAgICgoKDKysr////////////////////f39/f39/f39/v7+/////AwMCAgICA
+        gICAgICVlZXKysr////////////q6urAwMCAgIAAAADAwMArKysAAAAgICDAwMDV1dXa2trFxcX/////
+        ///09PTFxcWVlZWAgICPj4+fn5+fn59xcXEuLi5fX18oKCgAAACAgIDq6ur/////////////////////
+        ///AwMAAAAD///9AQEAAAAB1dXX///////+/v7+Pj4/q6uqvr6+AgICAgIC6urrv7+////////+qqqqV
+        lZXHx8cVFRUAAAB4eHj////////////////////////////////AwMAAAAD///9AQEAAAACAgID/////
+        //+/v7+AgICAgICAgICPj4/q6ur///////////+qqqqqqqrV1dUWFhYAAACNjY2AgICVlZX09PT/////
+        //////////////////////8AAAD///9AQEAAAACLi4v///////+vr6+AgICAgICVlZX09PT/////////
+        ///Kyspra2vq6uorKysAAABra2v///+1tbWAgICampr///////////////////////////8AAAD///9A
+        QEAAAADAwMD///////+fn5+AgICKiorq6ur////////////q6upLS0v///9VVVUAAAAgICDq6ur////v
+        7++AgICAgIDKysr///////////////////////8AAAD///9AQEAAAADAwMD///////+fn5+AgIDKysr/
+        //////////////9gYGDg4OC1tbUAAAAAAADV1dX///////////+VlZWAgICKior/////////////////
+        //////8AAAD///9AQEAAAADAwMD///////+fn5+Pj4////////////////+VlZWqqqrq6uoWFhYAAACA
+        gID///////////////+fn5+AgICAgIDf39////////////////////8AAAD///9AQEAAAADAwMD/////
+        //+AgIDPz8/////////////V1dVgYGD///82NjYAAAArKyv///////////////////+Pj4+AgICAgIC/
+        v7////////////////////8AAAD///9AQEAAAADAwMD///////+Pj4////////////////9AQEDq6uqV
+        lZUAAAAAAADV1dX////////////////k5OSAgICAgICAgIC/v7////////////////////8AAAD///9A
+        QEAAAADAwMD////////v7+////////////9ra2u1tbXg4OAWFhYAAACVlZX////////////////09PSV
+        lZWAgICAgICAgIDPz8////////////////////8AAAD///9AQEAAAADAwMD////////////////////K
+        yspVVVXq6uorKysAAABLS0v////////////////09PSampqAgICAgICAgICAgIDv7+//////////////
+        //////8AAAD///9AQEAAAADAwMD////////////////g4OBLS0vq6uorKysAAAArKyvq6ur////////0
+        9PTPz8+KioqAgICAgICAgICAgICvr6////////////////////////8AAAD///9AQEAAAABgYGDAwMDA
+        wMDAwMCAgIBgYGC1tbUrKysAAAArKyvq6ur////a2tqvr6+KioqAgICAgICAgICAgICAgICKior09PT/
+        //////////////////////8AAAD///9AQEAAAAAgICBAQEBAQEBAQEAgICAAAAAAAAAAAABgYGDR0dGv
+        r6+KioqAgICAgICAgICAgICAgICAgICAgICKiorq6ur///////////////////////////8AAAD///9A
+        QEAAAACAgID////////////////g4OCLi4tWVlYRERELCwtAQEB1dXWAgICAgICAgICAgICAgICAgICa
+        mprv7+////////////////////////////////8AAAD///9AQEAAAACAgID////////////////q6uqV
+        lZV1dXVAQEAqKioAAAAVFRV1dXWAgICAgICKioqvr6/k5OT/////////////////////////////////
+        //////8AAAD///9AQEAAAAC1tbX////////////v7++KioqAgICAgIB1dXVaWloqKioAAAAdHR2lpaXP
+        z8/09PT///////////////////////////////////////////////8AAAD///9AQEAAAADAwMD/////
+        //////+ampqAgICAgICAgICAgIBaWlqAgIAREREAAACgoKD/////////////////////////////////
+        //////////////////////8AAAD///9AQEAAAADAwMD////////k5OSAgICAgICAgICAgICamprR0dG1
+        tbV1dXUAAABLS0v///////////////////////////////////////////////////////8AAAD///9A
+        QEAAAADAwMD///////+6urqAgICAgICAgIC/v7////////+AgIC1tbUAAAAWFhb/////////////////
+        //////////////////////////////////////8AAAD///9AQEAAAADAwMD///////+fn5+AgICAgICP
+        j4////////////+AgIDAwMAAAAAAAAD///////////////////////+6urr/////////////////////
+        //////8AAAD///9AQEAAAADAwMD///////+fn5+AgICAgIC/v7/////////V1dWgoKDAwMAAAAAAAAD/
+        ///////////////////Pz8+vr6////////////////////////////8AAAD///9AQEAAAADAwMD/////
+        //+/v7+AgICAgIC/v7////////+AgIDg4OCAgIAAAABAQED////////////////09PSKioq/v7//////
+        //////////////////////8AAAD///9AQEAAAACAgID////////v7++AgICAgIClpaX////q6upLS0v/
+        //8rKysAAACLi4v///////////////+lpaWAgIDPz8////////////////////////////8AAAD///9A
+        QEAAAACAgID///////////+/v7+AgICAgIDv7+9gYGDg4ODKysoAAAAWFhbq6ur///////////+qqqqA
+        gICAgIDf39////////////////////////////8AAAD///9AQEAAAACAgID///////////////+qqqp1
+        dXUrKyutra3q6uoWFhYAAAC1tbX////////09PSlpaWAgICAgICAgID09PT/////////////////////
+        ///g4OAAAAD///9AQEAAAABLS0v////////////q6uqgoKA2NjZzc3N3d3ciIiIAAACqqqr////f39+6
+        urqKioqAgICvr6+qqqqAgID////////////////////////////AwMAAAAD///9AQEAAAAAAAABAQEBA
+        QEBAQEBAQECgoKDKysp6enoREREbGxttbW2AgICAgICPj4+lpaXPz8/09PT////09PSqqqr/////////
+        ///AwMCLi4t1dXVAQEAgICAAAABAQEAWFhYAAAAAAAAAAABgYGCAgIBgYGArKytAQEB1dXXKysr/////
+        ////////////////////////////////////////////////////////////////////////////////
+        ////////////////////////////////////////////////////////////////////////////////
+        //////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+</value>
+  </data>
 </root>
