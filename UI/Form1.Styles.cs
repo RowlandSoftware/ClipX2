@@ -24,10 +24,12 @@ namespace ClipX2
         private void InitStyles()
         {
             ComboBox fonts = toolStripComboBoxFont.ComboBox;
-            fonts.BeginUpdate();
-            foreach (FontFamily family in FontFamily.Families.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase))
-                if (family.IsStyleAvailable(FontStyle.Regular)) fonts.Items.Add(family.Name);
-            fonts.EndUpdate();
+            // The installed fonts (hundreds, each checked: about a second, several from cold) are
+            // listed in the background once the window is up, not at startup; opening the list or
+            // going into the box before then lists them at once
+            Shown += (s, e) => StartFontList();
+            fonts.DropDown += (s, e) => FillFontList();
+            toolStripComboBoxFont.Enter += (s, e) => FillFontList();
 
             // A choice from the list applies at once (the item chosen: the box's text hasn't changed
             // yet when the list says so); a typed name or size, on Enter
@@ -70,6 +72,41 @@ namespace ClipX2
             Shown += (s, e) => ShowStyles();
 
             InitSmallStyles();
+        }
+
+        private System.Threading.Tasks.Task<string[]> _fontNames;
+        private bool _fontListFilled;
+
+        /// <summary>The installed fonts with a regular style, by name, read in the background.</summary>
+        private void StartFontList()
+        {
+            if (_fontNames != null) return;
+            _fontNames = System.Threading.Tasks.Task.Run(() => FontFamily.Families
+                .Where(f => f.IsStyleAvailable(FontStyle.Regular))
+                .Select(f => f.Name)
+                .OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray());
+            _fontNames.ContinueWith(t =>
+            {
+                if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(FillFontList));
+            }, System.Threading.Tasks.TaskScheduler.Default);
+        }
+
+        /// <summary>The font list's names into the box (waiting for them if they're still being read).</summary>
+        private void FillFontList()
+        {
+            if (_fontListFilled || IsDisposed) return;
+            StartFontList();
+            string[] names;
+            try { names = _fontNames.Result; }
+            catch (AggregateException) { names = new string[0]; }
+            _fontListFilled = true;
+            ComboBox fonts = toolStripComboBoxFont.ComboBox;
+            string shown = fonts.Text;
+            fonts.BeginUpdate();
+            fonts.Items.AddRange(names);
+            fonts.EndUpdate();
+            if (fonts.Text != shown) { _showingStyles = true; fonts.Text = shown; _showingStyles = false; }
         }
 
         /// <summary>

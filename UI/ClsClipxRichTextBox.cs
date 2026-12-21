@@ -301,6 +301,12 @@ public class ClipXRichTextBox : RichTextBox
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == WM_PASTE && PasteRequested != null) // a paste from elsewhere (a program, accessibility tools): ClipX's way
+        {
+            if (!ReadOnly) HandlePaste(forcePlain: false);
+            m.Result = IntPtr.Zero;
+            return;
+        }
         if (m.Msg == WM_MOUSEWHEEL && (ModifierKeys & Keys.Control) != 0) // Ctrl+wheel: RichEdit zooms; follow it
         {
             base.WndProc(ref m);
@@ -490,6 +496,13 @@ public class ClipXRichTextBox : RichTextBox
     protected override void OnKeyDown(KeyEventArgs e)
     {
         bool isRtfMode = IsRtfModeGetter?.Invoke() ?? false;
+
+        // Shift+Insert pastes too (the editor would paste anything the clipboard holds itself)
+        if (e.KeyCode == Keys.Insert && e.Modifiers == Keys.Shift)
+        {
+            HandlePaste(forcePlain: false);
+            goto Handle;
+        }
 
         // Plain text: Enter in a typed list item carries the list on (a live list does it itself)
         if (e.KeyCode == Keys.Enter && e.Modifiers == Keys.None && !isRtfMode && !ReadOnly && ContinueTypedList())
@@ -1948,8 +1961,18 @@ public class ClipXRichTextBox : RichTextBox
         }
         return moved;
     }
+    /// <summary>
+    /// A paste (Ctrl+V, Shift+Insert, Ctrl+Shift+V or a program's paste message): the argument is
+    /// true for text only. ClipX handles it (Form1.Paste.cs, through its own readers); without a
+    /// handler (a hidden editor) the editor pastes as before.
+    /// </summary>
+    public event EventHandler<bool> PasteRequested;
+
+    private const int WM_PASTE = 0x0302;
+
     private void HandlePaste(bool forcePlain)
     {
+        if (PasteRequested != null) { PasteRequested(this, forcePlain); return; }
         bool isRtfMode = IsRtfModeGetter?.Invoke() ?? false;
 
         if (!forcePlain && isRtfMode)
@@ -1959,23 +1982,9 @@ public class ClipXRichTextBox : RichTextBox
             return;
         }
 
-        // Plain mode → force plain text
-        if (Clipboard.ContainsText(TextDataFormat.Text))
-        {
-            SelectedText = Clipboard.GetText(TextDataFormat.Text);
-            return;
-        }
-
-        // If clipboard only has RTF, convert to plain text
-        if (Clipboard.ContainsText(TextDataFormat.Rtf))
-        {
-            string plain = Clipboard.GetText(TextDataFormat.Rtf);
-            SelectedText = plain;
-            return;
-        }
-
-        // Fallback
-        Paste();
+        // Plain mode → the clipboard's Unicode text only (nothing else is pasted)
+        if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
+            SelectedText = Clipboard.GetText(TextDataFormat.UnicodeText);
     }
     /// <summary>
     /// Keyboard case change (Ctrl+L, Ctrl+Shift+L, Ctrl+K, Ctrl+S), as in ClipX 1.

@@ -365,6 +365,8 @@ namespace ClipX2.UI
         public bool WordWrap { get; set; } = true;
         /// <summary>The text's zoom, a percentage (display only; the strip under the PowerButtons, or Ctrl+mouse wheel).</summary>
         public int Zoom { get; set; } = 100;
+        /// <summary>The tool tab last shown (its name: tabStyles, tabCase…), shown again at the next start.</summary>
+        public string ToolTab { get; set; }
         /// <summary>The Favourites buttons' icon size in pixels: 40 Large, 32 Medium, 24 Small, 20 Very small (two rows); see FavouriteSizes.</summary>
         public int FavouritesIcon { get; set; } = FavouriteSizes.LargeIcon;
         /// <summary>The Favourites in order, by tool tag (the first as many as fit are shown); null: not yet arranged (Form1.Favourites.cs).</summary>

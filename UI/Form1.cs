@@ -58,6 +58,35 @@ namespace ClipX2
             InitPowerButtons(); // the column on the right (Form1.PowerButtons.cs)
             Shown += (s, e) => BeginInvoke(new Action(ShareUsageAtStart)); // after the window is up
             InitUndo();         // Undo and Redo, across plain / rich switches too (Form1.Undo.cs)
+            InitToolTabMemory();
+            InitPaste();        // pasting and dropping through ClipX's own readers (Form1.Paste.cs)
+        }
+
+        /// <summary>The tool tab last used is the one shown at the next start (Display settings), not always Styles.</summary>
+        private void InitToolTabMemory()
+        {
+            TabPage last = tabControl1.TabPages.Cast<TabPage>().FirstOrDefault(p => p.Name == AppSettings.Current.Display.ToolTab);
+            if (last != null) tabControl1.SelectedTab = last;
+            tabControl1.SelectedIndexChanged += (s, e) =>
+            {
+                if (tabControl1.SelectedTab == null || AppSettings.Current.Display.ToolTab == tabControl1.SelectedTab.Name) return;
+                AppSettings.Current.Display.ToolTab = tabControl1.SelectedTab.Name;
+                AppSettings.Current.Save();
+            };
+        }
+
+        /// <summary>Ctrl+/: the character at the cursor (or the selection's first), as ClipX 1, with its Unicode details.</summary>
+        private void ShowCharacterInfo()
+        {
+            string text = richTextBox1.Text;
+            int at = richTextBox1.TextSelectionStart; // Text positions (a table's marks aren't in Text)
+            if (CharacterInfoDialog.CharacterAt(text, at) == null)
+            {
+                ShowStatus("There's no character at the cursor: it's at the end of the text");
+                return;
+            }
+            using var info = new CharacterInfoDialog(text, at, richTextBox1.SelectionFont);
+            info.ShowDialog(this);
         }
 
         /// <summary>
@@ -151,6 +180,18 @@ namespace ClipX2
 
         private void LoadAtStart()
         {
+            if (_startDecided) // the picker was shown before the window was made (Program)
+            {
+                _isRtfMode = _startOffer == null || LoadChosen(richTextBox1, _startOffer, _startChoice);
+                if (_startOffer != null && _startChoice != FormatChoiceDialog.Choice.Html)
+                {
+                    NoteUntilNextAction(string.Join("; ", new[] { _isRtfMode ? TableNote() : null, PicturesNote(ClipboardPicturesIgnored(richTextBox1, _isRtfMode)) }.Where(m => m != null)));
+                }
+                if (_startOffer != null) richTextBox1.ClearUndo(); // the first Undo shouldn't empty the text
+                toolStripLabelRtfMode.Text = _isRtfMode ? "Rich text" : "Plain text";
+                ApplyDisplaySettings(); // plain text in the chosen font
+                return;
+            }
             bool empty = !Clipboard.ContainsText(TextDataFormat.UnicodeText) && !Clipboard.ContainsData(DataFormats.Rtf) && !Clipboard.ContainsData(DataFormats.Html);
             if (empty)
             {
@@ -306,6 +347,9 @@ namespace ClipX2
                     return true;
                 case Keys.Control | Keys.M when richTextBox1.Focused: // Clear formatting, as the T/ button
                     RunTool("stCLR", ToolTrigger.Key);
+                    return true;
+                case Keys.Control | Keys.OemQuestion when richTextBox1.Focused: // the / ? key (ClipX 1's Ctrl+?): the character at the cursor
+                    ShowCharacterInfo();
                     return true;
                 case Keys.Control | Keys.R:               // Repeat last tool (RichEdit's own Ctrl+R, right-align, isn't used)
                     RunTool("clipxRPT", ToolTrigger.Key);

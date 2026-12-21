@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ClipX2 icon: PasteKeep, paste keeping the formatting (the paste chip). 48 x 48. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Keep formatting</title>
+  <rect x="4" y="7" width="30" height="38" rx="3" fill="#c8964b" stroke="#7a5524" stroke-width="2"/>
+  <rect x="12" y="3" width="14" height="8" rx="2" fill="#9aa3ad" stroke="#4d5660" stroke-width="2"/>
+  <rect x="17" y="16" width="27" height="29" rx="1.5" fill="#ffffff" stroke="#4d5660" stroke-width="2"/>
+  <line x1="21" y1="22" x2="40" y2="22" stroke="#c62828" stroke-width="3" stroke-linecap="round"/>
+  <line x1="21" y1="28.5" x2="40" y2="28.5" stroke="#1f5fbf" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="21" y1="34" x2="36" y2="34" stroke="#1f5fbf" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="21" y1="39.5" x2="39" y2="39.5" stroke="#2e7d32" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

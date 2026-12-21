@@ -44,6 +44,7 @@
   <Compile Update="UI\Form1.Icons.cs"><SubType>Code</SubType></Compile>
   <Compile Update="UI\Form1.Favourites.cs"><SubType>Code</SubType></Compile>
   <Compile Update="UI\Form1.Toolbars.cs"><SubType>Code</SubType></Compile>
+  <Compile Update="UI\Form1.Paste.cs"><SubType>Code</SubType></Compile>
   <Compile Update="UI\PowerButtonBar.cs"><SubType>Code</SubType></Compile>
 </ItemGroup>
 <ItemGroup>

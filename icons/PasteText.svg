@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ClipX2 icon: PasteText, paste as text only (the paste chip). 48 x 48. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Text only</title>
+  <rect x="4" y="7" width="30" height="38" rx="3" fill="#c8964b" stroke="#7a5524" stroke-width="2"/>
+  <rect x="12" y="3" width="14" height="8" rx="2" fill="#9aa3ad" stroke="#4d5660" stroke-width="2"/>
+  <path d="M19 45 L30.5 15 H34.5 L46 45 H40.6 L37.8 37.2 H27.2 L24.4 45 Z M28.8 32.6 H36.2 L32.5 22 Z" fill="#3c4650"/>
+</svg>

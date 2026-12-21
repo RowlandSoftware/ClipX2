@@ -34,6 +34,12 @@ namespace ClipX2
             btnText.FlatAppearance.BorderSize = 1;
             btnText.FlatAppearance.BorderColor = SystemColors.ControlDark;
             if (!hasText) btnText.Text += "\n(formatting removed)";
+
+            // Formatted text is the usual choice: Enter picks it (the cross cancels)
+            AcceptButton = btnRtf;
+            ActiveControl = btnRtf;
+            // the first window at startup (before ClipX's own): the program's icon in the taskbar
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? Icon; } catch (Exception) { /* the default icon */ }
         }
         private void btnHtml_Click(object sender, EventArgs e)
         {

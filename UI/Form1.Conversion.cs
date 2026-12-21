@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using ClipX2.TextEngine.Export;
 using ClipX2.TextEngine.Import;
@@ -23,7 +24,7 @@ namespace ClipX2
         /// The HTML on the clipboard: its HTML format (the fragment copied), or, when there is only
         /// plain text, that text if it is HTML code (copied from a text editor). Null if neither.
         /// </summary>
-        private string ClipboardHtml(bool hasRtf, bool hasText)
+        private static string ClipboardHtml(bool hasRtf, bool hasText)
         {
             if (Clipboard.ContainsData(DataFormats.Html))
                 return ExtractHtmlFragment(Clipboard.GetText(TextDataFormat.Html));
@@ -93,7 +94,11 @@ namespace ClipX2
         private static void LoadRtf(ClipXRichTextBox target, string rtf)
         {
             target.SourceStyles = null;
-            if (RtfReader.HasNamedStyles(rtf))
+            // For now, a table (\trowd) is read by the editor, which keeps it as a table; ClipX's
+            // reader would flatten it to tabs, splitting rows whose cells have several lines.
+            // The style names go with it (Done can't name Writer's styles again for this text).
+            LastReadKeptTable = rtf.IndexOf("\\trowd", StringComparison.Ordinal) >= 0 && RtfReader.HasNamedStyles(rtf);
+            if (RtfReader.HasNamedStyles(rtf) && !LastReadKeptTable)
             {
                 try
                 {
@@ -108,29 +113,74 @@ namespace ClipX2
             RichEditWriter.BulletsByLevel(target); // the editor's reader shows • on every level
         }
 
-        /// <summary>
-        /// What the clipboard holds, into <paramref name="target"/>: asks which format (when there
-        /// is anything to choose from) and loads it, converting if need be. Returns rich (true) or
-        /// plain (false) text, or null if the clipboard is empty or the user cancelled. Used at
-        /// startup and by Refresh.
-        /// </summary>
-        private bool? LoadFromClipboard(ClipXRichTextBox target)
+        /// <summary>What the clipboard offers: RTF, text, and HTML (its own, or plain text that is HTML code).</summary>
+        internal sealed class ClipboardOffer
+        {
+            public bool HasRtf, HasText;
+            public string Html;
+
+            /// <summary>The format picker for this offer.</summary>
+            public FormatChoiceDialog Picker() => new FormatChoiceDialog(Html != null, HasRtf, HasText);
+        }
+
+        /// <summary>What the clipboard holds, or null if nothing ClipX can use.</summary>
+        internal static ClipboardOffer ReadClipboardOffer()
         {
             bool hasRtf = Clipboard.ContainsData(DataFormats.Rtf);
             bool hasText = Clipboard.ContainsText(TextDataFormat.UnicodeText);
             string html = ClipboardHtml(hasRtf, hasText); // the clipboard's HTML, or plain text that is HTML code
             if (html == null && !hasRtf && !hasText) return null;
+            return new ClipboardOffer { HasRtf = hasRtf, HasText = hasText, Html = html };
+        }
 
-            using var dlg = new FormatChoiceDialog(html != null, hasRtf, hasText);
+        /// <summary>The RTF last read had named styles and a table: read by the editor, without its style names (<see cref="LoadRtf"/>).</summary>
+        [ThreadStatic] internal static bool LastReadKeptTable;
+
+        /// <summary>The note for that, or null.</summary>
+        internal static string TableNote() => LastReadKeptTable ? TableNoteText : null;
+
+        /// <summary>
+        /// What the clipboard holds, into <paramref name="target"/>: asks which format (when there
+        /// is anything to choose from) and loads it, converting if need be. Returns rich (true) or
+        /// plain (false) text, or null if the clipboard is empty or the user cancelled. Used by
+        /// Refresh (startup asks before the window is made: Program, <see cref="StartWith"/>).
+        /// </summary>
+        private bool? LoadFromClipboard(ClipXRichTextBox target)
+        {
+            ClipboardOffer offer = ReadClipboardOffer();
+            if (offer == null) return null;
+            using var dlg = offer.Picker();
+            dlg.StartPosition = FormStartPosition.CenterParent;
             if (dlg.ShowDialog(this) != DialogResult.OK) return null;
-            if (dlg.Selected == FormatChoiceDialog.Choice.Html)
+            return LoadChosen(target, offer, dlg.Selected);
+        }
+
+        /// <summary>The clipboard into <paramref name="target"/> in the format chosen; true if rich text.</summary>
+        private static bool LoadChosen(ClipXRichTextBox target, ClipboardOffer offer, FormatChoiceDialog.Choice choice)
+        {
+            if (choice == FormatChoiceDialog.Choice.Html)
             {
-                SetPlainText(target, html); // the HTML itself, as code
+                SetPlainText(target, offer.Html); // the HTML itself, as code
                 return false;
             }
-            bool rich = dlg.Selected == FormatChoiceDialog.Choice.Rtf;
-            LoadClipboard(target, rich, html);
+            bool rich = choice == FormatChoiceDialog.Choice.Rtf;
+            LoadClipboard(target, rich, offer.Html);
             return rich;
+        }
+
+        private bool _startDecided;
+        private ClipboardOffer _startOffer;
+        private FormatChoiceDialog.Choice _startChoice;
+
+        /// <summary>
+        /// Startup, as decided before the window was made (Program): the clipboard's offer and the
+        /// format chosen, or null for an empty clipboard (rich text mode, nothing loaded).
+        /// </summary>
+        internal void StartWith(ClipboardOffer offer, FormatChoiceDialog.Choice choice)
+        {
+            _startDecided = true;
+            _startOffer = offer;
+            _startChoice = choice;
         }
 
         /// <summary>
@@ -142,6 +192,7 @@ namespace ClipX2
         {
             bool? rich;
             string rtf;
+            int ignoredPictures;
             using (var temp = new ClipXRichTextBox())
             {
                 temp.CreateControl();
@@ -155,6 +206,7 @@ namespace ClipX2
                 }
                 rtf = temp.Rtf;
                 richTextBox1.SourceStyles = temp.SourceStyles;
+                ignoredPictures = ClipboardPicturesIgnored(temp, rich.Value);
             }
 
             bool switching = rich.Value != _isRtfMode;
@@ -174,7 +226,7 @@ namespace ClipX2
             _panels.Current?.OnModeChanged();
             ShowStyles();
             MarkClean(); // as at startup: closing asks only if it changes from here
-            ShowStatus("Text retrieved from clipboard");
+            ShowStatus(string.Join("; ", new[] { "Text retrieved from clipboard", rich.Value ? TableNote() : null, PicturesNote(ignoredPictures) }.Where(m => m != null)));
         }
 
         /// <summary>Plain text into the editor, with no formatting left over from before.</summary>
