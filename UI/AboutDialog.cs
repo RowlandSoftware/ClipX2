@@ -11,13 +11,11 @@ namespace ClipX2.UI
     /// <summary>
     /// About ClipX (the clpAbout button): the name, large, in Segoe UI Variable Display (friendly,
     /// plain, elegant; Windows 11's own), a small RS at its top left, the tagline in Rockwell (a
-    /// tool's slab serif), the picture, the version, the copyright and the web site.
+    /// tool's slab serif), the picture, the version, the copyright, and links to ClipX's pages on
+    /// the web and the contact form.
     /// </summary>
     public partial class AboutDialog : Form
     {
-        /// <summary>The link under the version: ClipX2's page on the web site.</summary>
-        private const string Website = "https://rowlandsoftware.com/ClipX2/about.php";
-
         /// <summary>The logo: Rowland Software's home page.</summary>
         private const string HomePage = "https://rowlandsoftware.com/";
 
@@ -32,7 +30,22 @@ namespace ClipX2.UI
 
             Version v = Assembly.GetExecutingAssembly().GetName().Version;
             labelVersion.Text = v == null ? "" : $"Version {v.Major}.{v.Minor}.{v.Build}";
+            SetLinks();
             Load += (s, e) => PlaceRS();
+        }
+
+        /// <summary>
+        /// The label's two links, either side of its "|" (as the designer has the text): ClipX's
+        /// pages on the web, and the contact form.
+        /// </summary>
+        private void SetLinks()
+        {
+            string text = linkWebsite.Text;
+            int bar = text.IndexOf('|');
+            string first = text.Substring(0, bar).TrimEnd(), second = text.Substring(bar + 1).Trim();
+            linkWebsite.Links.Clear();
+            linkWebsite.Links.Add(0, first.Length, WebLinks.HelpSite);
+            linkWebsite.Links.Add(text.IndexOf(second, bar, StringComparison.Ordinal), second.Length, WebLinks.Contact);
         }
 
         /// <summary>
@@ -65,7 +78,7 @@ namespace ClipX2.UI
 
         private void linkWebsite_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            if (WebLinks.Open(Website, this)) linkWebsite.LinkVisited = true;
+            if (WebLinks.Open((string)e.Link.LinkData, this)) e.Link.Visited = true;
         }
 
         private void pictureBox1_Click(object sender, EventArgs e) => WebLinks.Open(HomePage, this);

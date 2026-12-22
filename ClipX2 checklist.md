@@ -460,6 +460,7 @@ Dictionaries\th_en_US_v2.dat/.idx: LibreOffice's English thesaurus (MyThes forma
 
 ### About ClipX (27 Nov 2026)
 - [x] The About button (tag clpAbout) opens About ClipX (UI/AboutDialog, designer form, white): "ClipX 2" large in Segoe UI Variable Display Semibold (Windows 11's own; Segoe UI Semibold where it isn't), a small red "RS" at its top left, "The Clipboard Text Toolbox" in Rockwell Nova (Rockwell, then Segoe UI, where Office's fonts aren't installed), the picture (icons/About.png: Documents/Designer4.png at 768×512, a resource), the version, "Copyright © RowlandSoftware 2026" and the web site link. OK, Enter or Esc closes
+- [x] About box links (22 Dec 2026): "RS ClipX 2 on the Web | Contact us" in place of the address: https://rowlandsoftware.com/ClipX2/ and the contact form with program (Clipboard Text Toolbox, its name in the form's list), version and OS filled in, as RS NiceMail (WebLinks.Contact). The RS logo still opens rowlandsoftware.com
 - [x] Version 2.0.0 (<Version> in ClipX2.csproj; the About box shows it)
 - [x] The About button didn't open the box: it is on the small strip with Options and Help (toolStrip1), which WireToolButtons leaves out; now wired by itself (Form1 constructor). Tested in the real window
 - [x] Web links open in the default browser through one helper, UI/WebLinks.Open (http and https only; if Windows can't, a message with the address): the About box's web site, the Options links, the definition popup's; for Help pages next. Not clicked in a test (it would open your browser)

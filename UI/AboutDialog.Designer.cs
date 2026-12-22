@@ -97,8 +97,9 @@ namespace ClipX2.UI
             linkWebsite.Size = new System.Drawing.Size(496, 20);
             linkWebsite.TabIndex = 6;
             linkWebsite.TabStop = true;
-            linkWebsite.Text = "https://rowlandsoftware.com/";
+            linkWebsite.Text = "RS ClipX 2 on the Web | Contact us";
             linkWebsite.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            linkWebsite.UseCompatibleTextRendering = true;
             linkWebsite.LinkClicked += linkWebsite_LinkClicked;
             // 
             // buttonOK
