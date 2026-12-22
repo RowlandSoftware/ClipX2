@@ -23,7 +23,7 @@ namespace ClipX2.TextEngine.Export
             List<RtfStyle> characterStyles = sheet.Styles.Where(s => s.IsCharacter && s.ResolvedChar != null && !s.ResolvedChar.IsEmpty).ToList();
             if (paragraphStyles.Count == 0) return;
 
-            foreach (FormattedParagraph p in doc.Paragraphs)
+            foreach (FormattedParagraph p in doc.Paragraphs.Concat(doc.TextParagraphs()).Distinct().ToList()) // rows, and what is in their cells
             {
                 FormattedRun main = p.Runs.Where(r => r.Text.Trim().Length > 0).OrderByDescending(r => r.Text.Length).FirstOrDefault();
 

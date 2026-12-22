@@ -265,6 +265,7 @@ namespace ClipX2
         /// </summary>
         private bool TabIndents()
         {
+            if (_isRtfMode && richTextBox1.InTableRow(richTextBox1.TextSelectionStart)) return false; // in a table, Tab goes to the next cell, as in a word processor
             string text = richTextBox1.Text;
             int start = Math.Min(richTextBox1.SelectionStart, text.Length);
             int end = Math.Min(start + richTextBox1.SelectionLength, text.Length);

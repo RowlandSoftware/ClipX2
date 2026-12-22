@@ -57,15 +57,40 @@ namespace ClipX2.TextEngine.Export
             for (int pi = 0; pi < doc.Paragraphs.Count; pi++)
             {
                 FormattedParagraph p = doc.Paragraphs[pi];
+                if (p.Row != null) { WriteRow(p.Row); continue; }
+                WriteParagraph(p, inTable: false);
+                if (pi < doc.Paragraphs.Count - 1 || (sheet.EndsWithParagraphMark && !forWriter)) body.Append("\\par").Append("\r\n");
+            }
+
+            void WriteRow(FormattedTableRow row)
+            {
+                body.Append(RtfTables.DefinitionOf(row)).Append("\r\n");
+                foreach (FormattedDocument cell in row.Cells)
+                {
+                    var inCell = cell.TextParagraphs().ToList();
+                    for (int i = 0; i < inCell.Count; i++)
+                    {
+                        if (i > 0) body.Append("\\par").Append("\r\n");
+                        WriteParagraph(inCell[i], inTable: true);
+                    }
+                    if (inCell.Count == 0) body.Append("\\pard\\plain\\intbl");
+                    body.Append("\\cell").Append("\r\n");
+                }
+                body.Append("\\row").Append("\r\n");
+            }
+
+            void WriteParagraph(FormattedParagraph p, bool inTable)
+            {
                 RtfStyle style = sheet.ParagraphNamed(p.StyleName) ?? normal;
                 RtfParaFormat sp = style?.ResolvedPara ?? new RtfParaFormat();
                 // The style's own settings repeated after it: what isn't, a reader takes as direct formatting
                 body.Append("\\pard\\plain \\s").Append(style?.Number ?? 0).Append(style?.Words);
+                if (inTable) body.Append("\\intbl");
 
                 if ((int)p.Alignment != (sp.Alignment ?? 0))
                     body.Append(p.Alignment == ParagraphAlignment.Centre ? "\\qc" : p.Alignment == ParagraphAlignment.Right ? "\\qr"
                         : p.Alignment == ParagraphAlignment.Justify ? "\\qj" : "\\ql");
-                if (lists.TryGetValue(pi, out int list))
+                if (lists.TryGetValue(p, out int list))
                 {
                     body.Append("\\ls").Append(list).Append("\\ilvl").Append(Math.Max(0, Math.Min(8, p.ListLevel)));
                     body.Append("\\fi").Append(Twips(p.FirstLineIndent)).Append("\\li").Append(Twips(p.LeftIndent)).Append("\\lin").Append(Twips(p.LeftIndent));
@@ -117,7 +142,6 @@ namespace ClipX2.TextEngine.Export
                     AppendText(body, r.Text);
                     body.Append('}');
                 }
-                if (pi < doc.Paragraphs.Count - 1 || (sheet.EndsWithParagraphMark && !forWriter)) body.Append("\\par").Append("\r\n");
             }
 
             var rtf = new StringBuilder("{\\rtf1\\ansi\\ansicpg1252");
@@ -215,18 +239,28 @@ namespace ClipX2.TextEngine.Export
         /**************** Lists ****************/
 
         /// <summary>Each list paragraph's list number (\ls): consecutive list paragraphs are one list.</summary>
-        private static Dictionary<int, int> ListBlocks(FormattedDocument doc, RtfStyleSheet sheet)
+        private static Dictionary<FormattedParagraph, int> ListBlocks(FormattedDocument doc, RtfStyleSheet sheet)
         {
-            var result = new Dictionary<int, int>();
+            var result = new Dictionary<FormattedParagraph, int>();
             int list = 0;
             bool inList = false;
-            for (int i = 0; i < doc.Paragraphs.Count; i++)
+            void Number(FormattedDocument part)
             {
-                bool item = doc.Paragraphs[i].ListKind != ListKind.None && !IsStyleNumbered(doc.Paragraphs[i], sheet);
-                if (item && !inList) list++;
-                inList = item;
-                if (item) result[i] = list;
+                foreach (FormattedParagraph p in part.Paragraphs)
+                {
+                    if (p.Row != null)
+                    {
+                        foreach (FormattedDocument cell in p.Row.Cells) { inList = false; Number(cell); } // a cell's lists are its own
+                        inList = false;
+                        continue;
+                    }
+                    bool item = p.ListKind != ListKind.None && !IsStyleNumbered(p, sheet);
+                    if (item && !inList) list++;
+                    inList = item;
+                    if (item) result[p] = list;
+                }
             }
+            Number(doc);
             return result;
         }
 
@@ -237,14 +271,14 @@ namespace ClipX2.TextEngine.Export
         private static bool IsStyleNumbered(FormattedParagraph p, RtfStyleSheet sheet) =>
             sheet.IsStyleNumbered(p.StyleName) && p.Runs.All(r => r.Text.Trim().Length == 0);
 
-        private static void AppendListTable(StringBuilder output, FormattedDocument doc, Dictionary<int, int> lists)
+        private static void AppendListTable(StringBuilder output, FormattedDocument doc, Dictionary<FormattedParagraph, int> lists)
         {
             if (lists.Count == 0) return;
             int count = lists.Values.Max();
             var rtf = new StringBuilder();
             for (int list = 1; list <= count; list++)
             {
-                var items = lists.Where(e => e.Value == list).Select(e => doc.Paragraphs[e.Key]).ToList();
+                var items = lists.Where(e => e.Value == list).Select(e => e.Key).ToList();
                 rtf.Append("\r\n{\\list\\listtemplateid").Append(list).Append("\\listhybrid");
                 for (int level = 0; level < 9; level++)
                 {

@@ -156,7 +156,7 @@ namespace ClipX2
             target.SourceStyles = null;
             if (rich)
             {
-                if (src.Rtf != null) LoadRtf(target, src.Rtf);
+                if (src.Rtf != null) LoadRtf(target, src.Rtf, src.Html);
                 else if (src.Html != null) RichEditWriter.Write(target, HtmlReader.Read(src.Html, s.BulletList, s.NumList), RichBaseFont());
                 else if (src.Text != null) RichEditWriter.Write(target, PlainTextReader.Read(src.Text, s.BulletList, s.NumList), RichBaseFont());
                 return;
@@ -232,21 +232,23 @@ namespace ClipX2
         }
 
         /// <summary>What comes in, made ready in a hidden editor: its RTF (rich) and its plain text.</summary>
-        private static (string Rtf, string Plain) Prepare(Incoming src, bool rich)
+        private static (string Rtf, string Plain, List<bool> Headings) Prepare(Incoming src, bool rich)
         {
             using var temp = new ClipXRichTextBox();
             temp.CreateControl();
             IntPtr unused = temp.Handle; // TOM needs the window
             string rtf = null;
+            var headings = new List<bool>(); // of its table rows, which are heading rows
             LastReadKeptTable = false;
             if (rich)
             {
                 LoadIncoming(temp, src, rich: true);
                 rtf = temp.Rtf;
+                headings = temp.HeadingRows();
                 _preparedKeptTable |= LastReadKeptTable;
             }
             LoadIncoming(temp, src, rich: false);
-            return (rtf, temp.Text.Replace("\r\n", "\n"));
+            return (rtf, temp.Text.Replace("\r\n", "\n"), headings);
         }
 
         /************ Pasting ************/
@@ -398,6 +400,7 @@ namespace ClipX2
                 }
                 end = box.EditorSelection().Start;
             }
+            box.MarkHeadingRows(prepared.SelectMany(p => p.Headings).ToList(), start, end);
             box.Focus();
             ShowStyles();
             if (end > start) ShowPasteChip(start, end, allPlain);

@@ -43,6 +43,11 @@ namespace ClipX2.UI
 
             FormattedDocument doc = RichEditReader.Read(rtb);
             string rtf = rtb.Rtf;
+            // Tables: their columns and borders from the editor's RTF; heading rows, which the
+            // editor forgets, marked again so they repeat on each page as they did
+            var headings = (rtb as ClipXRichTextBox)?.HeadingRows();
+            RtfTables.Describe(doc, rtf, headings);
+            rtf = RtfTables.MarkHeadings(rtf, headings);
             string writerRtf = null;
             if (rtb is ClipXRichTextBox box && box.SourceStyles != null)
             {
@@ -116,7 +121,8 @@ namespace ClipX2.UI
             ITextRange para = tom.Range(0, 0);
             ITextRange run = tom.Range(0, 0);
             FormattedParagraph row = null; // a table row being read: its cells so far
-            int cells = 0;
+            bool rowHasCells = false;
+            bool cellStarted = false; // a cell of it being read: more paragraphs may follow in it
             try
             {
                 int storyLength = para.StoryLength;
@@ -131,9 +137,10 @@ namespace ClipX2.UI
                     // A table row's start: its cells (paragraphs ending in U+0007) make one paragraph
                     if (paraText.Length > 0 && paraText[0] == RowStart)
                     {
-                        if (row != null) result.Paragraphs.Add(row); // a row inside a row: flattened
-                        row = new FormattedParagraph();
-                        cells = 0;
+                        bool nested = row != null; // a row inside a row: flattened, both as text with tabs
+                        if (nested) { row.Row = null; result.Paragraphs.Add(row); }
+                        row = new FormattedParagraph { Row = nested ? null : new FormattedTableRow() };
+                        cellStarted = rowHasCells = false;
                         pos = paraEnd;
                         continue;
                     }
@@ -145,9 +152,8 @@ namespace ClipX2.UI
                         continue;
                     }
 
-                    var p = row ?? new FormattedParagraph();
-                    if (row == null || cells == 0) ReadParagraphFormat(para, p);
-                    if (row != null && cells > 0) p.Runs.Add(new FormattedRun { Text = "\t" }); // between cells
+                    var p = new FormattedParagraph();
+                    ReadParagraphFormat(para, p);
 
                     // Runs, up to (not including) the paragraph mark (or the cell's end)
                     int contentEnd = paraEnd - 1;
@@ -164,8 +170,22 @@ namespace ClipX2.UI
                         runPos = runEnd;
                     }
 
-                    if (row != null) cells++;
-                    else result.Paragraphs.Add(p);
+                    if (row == null) result.Paragraphs.Add(p);
+                    else
+                    {
+                        // The row as text: a tab between cells, a space between a cell's paragraphs
+                        if (row.Runs.Count == 0 && !rowHasCells) CopyFormat(p, row);
+                        if (cellStarted) { if (p.Runs.Count > 0) row.Runs.Add(new FormattedRun { Text = " " }); }
+                        else if (rowHasCells) row.Runs.Add(new FormattedRun { Text = "\t" });
+                        row.Runs.AddRange(p.Runs);
+                        if (row.Row != null)
+                        {
+                            if (!cellStarted) row.Row.Cells.Add(new FormattedDocument());
+                            row.Row.Cells[row.Row.Cells.Count - 1].Paragraphs.Add(p);
+                        }
+                        rowHasCells = true;
+                        cellStarted = paraText.Length == 0 || paraText[paraText.Length - 1] != CellEnd;
+                    }
                     pos = paraEnd;
                 }
             }
@@ -177,6 +197,15 @@ namespace ClipX2.UI
             }
             if (row != null) result.Paragraphs.Add(row); // a row without its end
             return result;
+        }
+
+        /// <summary>A row's own format, for its plain-text form: its first cell's.</summary>
+        private static void CopyFormat(FormattedParagraph from, FormattedParagraph to)
+        {
+            to.ListKind = from.ListKind; to.ListNumberStyle = from.ListNumberStyle; to.BulletCharacter = from.BulletCharacter;
+            to.ListStart = from.ListStart; to.ListLevel = from.ListLevel; to.HeadingLevel = from.HeadingLevel;
+            to.Alignment = from.Alignment; to.LeftIndent = from.LeftIndent; to.FirstLineIndent = from.FirstLineIndent;
+            to.SpaceBefore = from.SpaceBefore; to.SpaceAfter = from.SpaceAfter; to.LineSpacing = from.LineSpacing;
         }
 
         private static void ReadParagraphFormat(ITextRange para, FormattedParagraph p)

@@ -201,7 +201,7 @@ namespace ClipX2.UI
             }
             if (pos < story.Length) parts.Add((null, pos, story.Length));
 
-            int lines = 0, rows = 0, removed = 0, sorted = 0;
+            int lines = 0, rows = 0, removed = 0, sorted = 0, headings = 0;
             using (box.BeginBulkEdit())
             {
                 for (int p = parts.Count - 1; p >= 0; p--) // last first: earlier positions stay right
@@ -209,12 +209,14 @@ namespace ClipX2.UI
                     var part = parts[p];
                     if (part.Rows != null)
                     {
-                        List<ClipXRichTextBox.TableRow> chosen = part.Rows.Where(r => Touched(r.Start, r.End)).ToList();
+                        // Rows the author marked as headings stay at the top, selected or not
+                        int heading = box.HeadingRowCount(part.Rows);
+                        List<ClipXRichTextBox.TableRow> chosen = part.Rows.Skip(heading).Where(r => Touched(r.Start, r.End)).ToList();
                         if (chosen.Count < 2) continue;
                         int[] order = orderOf(RowsText(chosen, out List<Line> rowLines), rowLines);
                         if (order == null) continue;
                         box.ReorderRows(chosen, order);
-                        rows += order.Length; removed += chosen.Count - order.Length; sorted++;
+                        rows += order.Length; removed += chosen.Count - order.Length; sorted++; headings += heading;
                         continue;
                     }
                     // Its lines (paragraphs), less blank ones at either end
@@ -242,7 +244,8 @@ namespace ClipX2.UI
                 return hadSelection ? "Select two or more lines or table rows to sort (or none, for the whole text)" : "Already in order";
             string what = lines > 0 && rows > 0 ? $"{lines:N0} lines and {rows:N0} table rows"
                 : rows > 0 ? $"{rows:N0} table rows" : $"{lines:N0} lines";
-            return $"{what} {done}" + (sorted > 1 ? $", in {sorted} parts (each list around a table on its own)" : "")
+            return $"{what} {done}" + (headings == 0 ? "" : headings == 1 ? ", heading row kept at the top" : $", {headings} heading rows kept at the top")
+                + (sorted > 1 ? $", in {sorted} parts (each list around a table on its own)" : "")
                 + (removed == 0 ? "" : removed == 1 ? "; 1 removed (blank or duplicate)" : $"; {removed:N0} removed (blank or duplicate)");
         }
 

@@ -53,7 +53,7 @@ namespace ClipX2
             target.SourceStyles = null;
             if (rich)
             {
-                if (hasRtf) LoadRtf(target, Clipboard.GetText(TextDataFormat.Rtf));
+                if (hasRtf) LoadRtf(target, Clipboard.GetText(TextDataFormat.Rtf), html);
                 else if (html != null) RichEditWriter.Write(target, HtmlReader.Read(html, s.BulletList, s.NumList), RichBaseFont());
                 else if (hasText) RichEditWriter.Write(target, PlainTextReader.Read(Clipboard.GetText(TextDataFormat.UnicodeText), s.BulletList, s.NumList), RichBaseFont());
             }
@@ -91,9 +91,11 @@ namespace ClipX2
         /// and turns style numbering into typed text) and keeps the styles for Done; any other RTF,
         /// or one that can't be read, goes in as the editor reads it.
         /// </summary>
-        private static void LoadRtf(ClipXRichTextBox target, string rtf)
+        /// <param name="html">The same text as HTML, if there is any: another place heading rows are marked.</param>
+        private static void LoadRtf(ClipXRichTextBox target, string rtf, string html = null)
         {
             target.SourceStyles = null;
+            target.ClearHeadingRows();
             // For now, a table (\trowd) is read by the editor, which keeps it as a table; ClipX's
             // reader would flatten it to tabs, splitting rows whose cells have several lines.
             // The style names go with it (Done can't name Writer's styles again for this text).
@@ -111,6 +113,7 @@ namespace ClipX2
             }
             target.Rtf = rtf;
             RichEditWriter.BulletsByLevel(target); // the editor's reader shows • on every level
+            if (target.HasTable) target.MarkHeadingRows(TableHeadings.InRtf(rtf, html)); // the editor forgets them; sorting keeps them at the top
         }
 
         /// <summary>What the clipboard offers: RTF, text, and HTML (its own, or plain text that is HTML code).</summary>
@@ -193,6 +196,7 @@ namespace ClipX2
             bool? rich;
             string rtf;
             int ignoredPictures;
+            System.Collections.Generic.List<bool> headings;
             using (var temp = new ClipXRichTextBox())
             {
                 temp.CreateControl();
@@ -205,6 +209,7 @@ namespace ClipX2
                     return;
                 }
                 rtf = temp.Rtf;
+                headings = temp.HeadingRows();
                 richTextBox1.SourceStyles = temp.SourceStyles;
                 ignoredPictures = ClipboardPicturesIgnored(temp, rich.Value);
             }
@@ -216,6 +221,8 @@ namespace ClipX2
                 richTextBox1.SelectAll();
                 // Undoable, unlike setting the text; deeper bullets put back (the editor's RTF reader drops ◦ and ▪)
                 RichEditWriter.BulletsByLevel(richTextBox1, () => richTextBox1.SelectedRtf = rtf);
+                richTextBox1.ClearHeadingRows();
+                richTextBox1.MarkHeadingRows(headings);
                 richTextBox1.Select(0, 0);
             }
             _isRtfMode = rich.Value;

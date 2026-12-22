@@ -861,6 +861,48 @@ public class ClipXRichTextBox : RichTextBox
         return map;
     }
 
+    /// <summary>
+    /// <see cref="TextBoxBase.Text"/> with each table cell on lines of its own: the tab between two
+    /// cells is a line break (the same length, so positions are the same). For tools that work
+    /// line by line (lists, indents), to which a row would otherwise be one line starting in its
+    /// first cell. <paramref name="cellBreaks"/>: the line breaks that end a cell, a row or the
+    /// paragraph above a table, across which nothing carries on. Text itself without a table.
+    /// </summary>
+    public string TextByCell(out HashSet<int> cellBreaks)
+    {
+        cellBreaks = new HashSet<int>();
+        string text = Text;
+        int[] map = TextToStory();
+        if (map == null) return text;
+        string story = StoryText();
+        char[] byCell = text.ToCharArray();
+        for (int i = 0; i < byCell.Length; i++)
+        {
+            int at = map[i];
+            if (at >= story.Length || (byCell[i] != '\t' && byCell[i] != '\n')) continue;
+            if (story[at] == '\u0007') { byCell[i] = '\n'; cellBreaks.Add(i); }
+            else if (byCell[i] == '\n' && ((at > 0 && story[at - 1] == '\uFFFB') || (at + 1 < story.Length && story[at + 1] == '\uFFF9'))) cellBreaks.Add(i);
+        }
+        return new string(byCell);
+    }
+
+    /// <summary><see cref="TextByCell(out HashSet{int})"/>, only the text.</summary>
+    public string TextByCell() => TextByCell(out _);
+
+    /// <summary>
+    /// The paragraphs touching the selection (the caret's if none), in the editor's own positions:
+    /// in a table, those of the cells themselves. For formatting paragraphs through TOM.
+    /// </summary>
+    private List<ListFormatter.Line> SelectedParagraphs()
+    {
+        if (!HasTable) return ListFormatter.LinesIn(Text, SelectionStart, SelectionStart + SelectionLength);
+        string story = StoryText();
+        (int start, int end) = EditorSelection();
+        var lines = ListFormatter.LinesIn(story.Replace('\r', '\n').Replace('\u0007', '\n'), start, end);
+        lines.RemoveAll(l => l.Start < story.Length && (story[l.Start] == '\uFFF9' || story[l.Start] == '\uFFFB')); // a row's own marks
+        return lines;
+    }
+
     private bool? _hasTable;
 
     /// <summary>Whether the text has a table (rich text only); kept until the text changes.</summary>
@@ -955,7 +997,8 @@ public class ClipXRichTextBox : RichTextBox
         int[] map = TextToStory();
         if (map == null) { Select(start, length); return; }
         int s = map[Math.Max(0, Math.Min(start, map.Length - 1))];
-        int e = map[Math.Max(0, Math.Min(start + length, map.Length - 1))];
+        // Just after the last character, not at the next one: past a row's end mark, the editor would select the whole row
+        int e = length > 0 ? map[Math.Max(0, Math.Min(start + length - 1, map.Length - 1))] + 1 : s;
         SelectEditor(s, Math.Max(s, e));
     }
 
@@ -1020,6 +1063,79 @@ public class ClipXRichTextBox : RichTextBox
             }
         }
         return tables;
+    }
+
+    /************ Heading rows ************/
+
+    // RichEdit forgets which rows a table was given as headings, so they are remembered here: a
+    // range on each, which RichEdit moves along as the text is edited, and the row's text, for
+    // when the range has gone (its text deleted and brought back by Undo).
+    private sealed class HeadingRow
+    {
+        public ITextRange Range;
+        public string Text;
+    }
+
+    private readonly List<HeadingRow> _headingRows = new List<HeadingRow>();
+
+    /// <summary>No heading rows remembered (new text is coming in).</summary>
+    public void ClearHeadingRows()
+    {
+        foreach (HeadingRow h in _headingRows)
+            if (h.Range != null) Marshal.ReleaseComObject(h.Range);
+        _headingRows.Clear();
+    }
+
+    /// <summary>
+    /// Remembers the heading rows among the table rows between two of the editor's own positions
+    /// (all of them by default). <paramref name="headings"/> says of each row whether it is one;
+    /// if it doesn't match the rows there are, nothing is remembered rather than the wrong rows.
+    /// </summary>
+    public void MarkHeadingRows(IReadOnlyList<bool> headings, int start = 0, int end = int.MaxValue)
+    {
+        if (headings == null || !headings.Contains(true)) return;
+        var rows = Tables().SelectMany(t => t).Where(r => r.Start >= start && r.Start < end).ToList();
+        if (rows.Count != headings.Count) return;
+        ITextDocument doc = null;
+        try { doc = RichEditTom.GetDocument(this); } catch (Exception) { /* TOM not available */ }
+        if (doc == null) return;
+        try
+        {
+            for (int i = 0; i < rows.Count; i++)
+                if (headings[i]) _headingRows.Add(new HeadingRow { Range = doc.Range(rows[i].Start, rows[i].End), Text = rows[i].Text });
+        }
+        finally { Marshal.ReleaseComObject(doc); }
+    }
+
+    /// <summary>How many rows at the top of a table are heading rows (0 if all are: then there's nothing under them).</summary>
+    public int HeadingRowCount(IReadOnlyList<TableRow> table)
+    {
+        if (_headingRows.Count == 0) return 0;
+        int n = 0;
+        while (n < table.Count && IsHeadingRow(table[n])) n++;
+        return n == table.Count ? 0 : n;
+    }
+
+    /// <summary>Of each table row in the text, whether it is a heading row (for <see cref="MarkHeadingRows"/> in another editor).</summary>
+    public List<bool> HeadingRows() => Tables().SelectMany(t => { int n = HeadingRowCount(t); return t.Select((r, i) => i < n); }).ToList();
+
+    private bool IsHeadingRow(TableRow row)
+    {
+        bool found = false;
+        foreach (HeadingRow h in _headingRows)
+        {
+            bool live = false, here = false;
+            try
+            {
+                int start = h.Range?.Start ?? 0, end = h.Range?.End ?? 0;
+                live = end > start;
+                here = live && start < row.End && end > row.Start;
+            }
+            catch (Exception ex) when (ex is COMException || ex is InvalidComObjectException) { /* the editor's window was made again */ }
+            if (here) h.Text = row.Text; // as it reads now
+            if (here || !live && row.Text.Length > 0 && h.Text == row.Text) found = true;
+        }
+        return found;
     }
 
     /// <summary>
@@ -1530,8 +1646,8 @@ public class ClipXRichTextBox : RichTextBox
     /// <summary>The alignment of the paragraphs touching the selection (the caret's paragraph if none). One Undo step.</summary>
     public void SetParagraphAlignment(HorizontalAlignment? align, bool justify = false)
     {
-        int start = SelectionStart, length = SelectionLength;
-        var lines = ListFormatter.LinesIn(Text, start, start + length);
+        (int start, int end) = EditorSelection();
+        var lines = SelectedParagraphs();
         int tomAlign = justify ? 3 : align == HorizontalAlignment.Center ? 1 : align == HorizontalAlignment.Right ? 2 : 0;
         using (BeginBulkEdit())
         {
@@ -1549,7 +1665,7 @@ public class ClipXRichTextBox : RichTextBox
                     }
                 }
             });
-            Select(start, length);
+            SelectEditor(start, end);
         }
     }
 
@@ -1564,8 +1680,8 @@ public class ClipXRichTextBox : RichTextBox
     /// </summary>
     public void SetHeadingLevel(int level, Font baseFont)
     {
-        int start = SelectionStart, length = SelectionLength;
-        var lines = ListFormatter.LinesIn(Text, start, start + length);
+        (int start, int end) = EditorSelection();
+        var lines = SelectedParagraphs();
         using (BeginBulkEdit())
         {
             EditWithTom(doc =>
@@ -1603,7 +1719,7 @@ public class ClipXRichTextBox : RichTextBox
                     }
                 }
             });
-            Select(start, length);
+            SelectEditor(start, end);
         }
     }
 
@@ -1616,7 +1732,7 @@ public class ClipXRichTextBox : RichTextBox
         int result = int.MinValue;
         try
         {
-            foreach (var line in ListFormatter.LinesIn(Text, SelectionStart, SelectionStart + SelectionLength))
+            foreach (var line in SelectedParagraphs())
             {
                 ITextRange range = doc.Range(line.Start, line.Start);
                 object pf = range.Para;
@@ -1652,9 +1768,11 @@ public class ClipXRichTextBox : RichTextBox
         if (doc == null) return result;
         try
         {
-            foreach (var line in ListFormatter.LinesIn(Text, from, to))
+            int[] map = TextToStory();
+            foreach (var line in ListFormatter.LinesIn(TextByCell(), from, to))
             {
-                ITextRange range = doc.Range(line.Start, line.Start);
+                int at = map == null ? line.Start : map[Math.Min(line.Start, map.Length - 1)];
+                ITextRange range = doc.Range(at, at);
                 object pf = range.Para;
                 try
                 {
@@ -1680,7 +1798,8 @@ public class ClipXRichTextBox : RichTextBox
         ITextDocument doc = null;
         try { doc = RichEditTom.GetDocument(this); } catch (Exception) { }
         if (doc == null) return 0;
-        ITextRange range = doc.Range(SelectionStart, SelectionStart);
+        int at = EditorSelection().Start;
+        ITextRange range = doc.Range(at, at);
         object para = range.Para;
         try { result = ((dynamic)para).Alignment; }
         catch (Exception) { }
@@ -1926,8 +2045,8 @@ public class ClipXRichTextBox : RichTextBox
     /// </summary>
     public bool ChangeParagraphIndent(float points, bool skipListItems = false)
     {
-        int selStart = SelectionStart, selLength = SelectionLength;
-        var lines = ListFormatter.LinesIn(Text, selStart, selStart + selLength);
+        (int selStart, int selEnd) = EditorSelection();
+        var lines = SelectedParagraphs();
         bool moved = false;
         using (BeginBulkEdit())
         {
@@ -1957,7 +2076,7 @@ public class ClipXRichTextBox : RichTextBox
                     }
                 }
             });
-            Select(selStart, selLength);
+            SelectEditor(selStart, selEnd);
         }
         return moved;
     }

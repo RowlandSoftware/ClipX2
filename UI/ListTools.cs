@@ -20,6 +20,8 @@ namespace ClipX2.UI
     /// old number) is taken off; the list's own indents replace it. Numbers go down the levels as
     /// 1 → a → i → I → A (starting from the style chosen). What the editor can't do as a live
     /// list is typed in as in plain text: Legal numbering (1.1.). Bullets go • ◦ ▪ down the levels.
+    ///
+    /// In a table the lines are those of its cells (<see cref="ClipXRichTextBox.TextByCell()"/>).
     /// </summary>
     internal static class ListTools
     {
@@ -82,7 +84,7 @@ namespace ClipX2.UI
                 // too, not only typed tabs. Each numbered line's typed indentation then goes, and
                 // its paragraph is indented for its whole level instead, so Increase / Decrease
                 // indent move every line alike
-                string text = box.Text;
+                string text = box.TextByCell();
                 Dictionary<int, int> levels = ParagraphLevels(box);
                 int LevelAt(int start) => levels.TryGetValue(start, out int l) ? l : 0;
                 List<TextEdit> legal = ListFormatter.NumberEdits(text, from, to, o, LevelAt);
@@ -97,7 +99,7 @@ namespace ClipX2.UI
                 Typed(box, richText, legal, from, to, start => total.TryGetValue(start, out int l) ? l : 0);
                 return "Numbered";
             }
-            List<TextEdit> edits = ListFormatter.NumberEdits(box.Text, from, to, o);
+            List<TextEdit> edits = ListFormatter.NumberEdits(box.TextByCell(), from, to, o);
             Typed(box, richText, edits, from, to);
             return "Numbered";
         }
@@ -114,7 +116,7 @@ namespace ClipX2.UI
         public static string Here(ClipXRichTextBox box, Func<string> tool, Func<Line, string> onBlank = null, Action<Line> after = null)
         {
             if (box.TextSelectionLength > 0) return tool();
-            string text = box.Text;
+            string text = box.TextByCell();
             int caret = box.TextSelectionStart;
             Line line = ListFormatter.LinesIn(text, caret, caret)[0]; // an empty last line too
             int index = 0; // which line (by counting breaks: the line list leaves out an empty last line)
@@ -128,7 +130,7 @@ namespace ClipX2.UI
                 string message = tool();
                 Line LineNow()
                 {
-                    string t = box.Text;
+                    string t = box.TextByCell();
                     int at = 0;
                     for (int n = 0; n < index && at < t.Length; at++) if (t[at] == '\n') n++;
                     return ListFormatter.LinesIn(t, Math.Min(at, t.Length), Math.Min(at, t.Length))[0];
@@ -143,7 +145,7 @@ namespace ClipX2.UI
         /// <summary>An empty paragraph, nothing selected: a bullet there, to type the item after it.</summary>
         public static string StartBullets(ClipXRichTextBox box, bool richText, BulletOptions o, Line line)
         {
-            int level = ListFormatter.Level(box.Text, line, o.Tab, o.PadChars);
+            int level = ListFormatter.Level(box.TextByCell(), line, o.Tab, o.PadChars);
             if (richText && BulletsAreLive(o) && StartLive(box, line, level, BulletKind(o.Character, level), 1))
                 return "Bulleted (a live list)";
             string bullet = string.IsNullOrEmpty(o.Character) ? "•" : o.Character;
@@ -154,7 +156,7 @@ namespace ClipX2.UI
         /// <summary>An empty paragraph, nothing selected: a number there (carrying on from a list above), to type the item after it.</summary>
         public static string StartNumbers(ClipXRichTextBox box, bool richText, NumberOptions o, Line line)
         {
-            int level = ListFormatter.Level(box.Text, line, o.Tab, o.PadChars);
+            int level = ListFormatter.Level(box.TextByCell(), line, o.Tab, o.PadChars);
             if (richText && NumbersAreLive(o) && StartLive(box, line, level, NumberKind(o.Style, level) | Punctuation(o), Math.Max(1, o.StartNumber)))
                 return "Numbered (a live list)";
             var first = new NumberOptions { Style = o.Style, FollowChar = o.FollowChar, StartNumber = o.StartNumber, Tab = o.Tab, PadChars = o.PadChars };
@@ -177,7 +179,7 @@ namespace ClipX2.UI
             }
             else
             {
-                List<TextEdit> edits = ListFormatter.RenumberEdits(box.Text, line.Start, line.End, o);
+                List<TextEdit> edits = ListFormatter.RenumberEdits(box.TextByCell(), line.Start, line.End, o);
                 if (edits.Count > 0) box.ApplyEdits(edits);
             }
             box.SelectText(Math.Min(caret, box.Text.Length), 0);
@@ -186,7 +188,7 @@ namespace ClipX2.UI
         /// <summary>The line starting at (or containing) a position.</summary>
         private static Line LineAt(ClipXRichTextBox box, int position)
         {
-            string text = box.Text;
+            string text = box.TextByCell();
             return ListFormatter.LinesIn(text, position, position)[0];
         }
 
@@ -243,7 +245,7 @@ namespace ClipX2.UI
         /// </summary>
         public static bool RenumberTyped(ClipXRichTextBox box, NumberOptions defaults)
         {
-            string text = box.Text;
+            string text = box.TextByCell();
             int selStart = box.TextSelectionStart, selLength = box.TextSelectionLength;
             Dictionary<int, int> levels = ParagraphLevels(box);
             List<TextEdit> edits = ListFormatter.RenumberEdits(text, selStart, selStart + selLength, defaults,
@@ -267,7 +269,7 @@ namespace ClipX2.UI
         /// </summary>
         public static bool TypedIndentToParagraph(ClipXRichTextBox box, NumberOptions o)
         {
-            string text = box.Text;
+            string text = box.TextByCell();
             int selStart = box.TextSelectionStart, selLength = box.TextSelectionLength;
             var lines = new List<(Line Line, int Indent, int Levels)>();
             foreach (Line line in ListFormatter.LinesIn(text, selStart, selStart + selLength))
@@ -308,7 +310,7 @@ namespace ClipX2.UI
             if (doc == null) return result;
             try
             {
-                foreach (Line line in ListFormatter.LinesIn(box.Text, 0, box.Text.Length))
+                foreach (Line line in ListFormatter.LinesIn(box.TextByCell(), 0, box.Text.Length))
                     result[line.Start] = ExistingLevel(box, doc, line.Start);
             }
             catch (Exception) { result.Clear(); }
@@ -335,7 +337,7 @@ namespace ClipX2.UI
         private static bool Remove(ClipXRichTextBox box, bool richText, bool bullets, bool tab, int padChars,
             Func<string, int, int, List<TextEdit>> typedEdits)
         {
-            string text = box.Text;
+            string text = box.TextByCell();
             var (from, to) = Scope(box);
             bool hadSelection = box.TextSelectionLength > 0;
             List<Line> lines = ListFormatter.LinesIn(text, from, to);
@@ -387,7 +389,7 @@ namespace ClipX2.UI
         private static string TypedBullets(ClipXRichTextBox box, bool richText, BulletOptions o)
         {
             var (from, to) = Scope(box);
-            Typed(box, richText, ListFormatter.BulletEdits(box.Text, from, to, o), from, to);
+            Typed(box, richText, ListFormatter.BulletEdits(box.TextByCell(), from, to, o), from, to);
             return "Bulleted";
         }
 
@@ -427,7 +429,7 @@ namespace ClipX2.UI
         private static void Typed(ClipXRichTextBox box, bool richText, List<TextEdit> edits, int from, int to, Func<int, int> paragraphLevel = null)
         {
             bool hadSelection = box.TextSelectionLength > 0;
-            List<Line> lines = ListFormatter.LinesIn(box.Text, from, to);
+            List<Line> lines = ListFormatter.LinesIn(box.TextByCell(), from, to);
             if (!richText || !box.EditDocument(doc =>
                 {
                     ApplyEdits(box, doc, edits);
@@ -456,7 +458,7 @@ namespace ClipX2.UI
         private static bool Live(ClipXRichTextBox box, bool tab, int padChars, Func<string, int, int, int> markerLength,
             Func<int, int> kindForLevel, int start, string what)
         {
-            string text = box.Text;
+            string text = box.TextByCell(out HashSet<int> cellBreaks);
             var (from, to) = Scope(box);
             bool hadSelection = box.TextSelectionLength > 0;
             List<Line> lines = ListFormatter.LinesIn(text, from, to);
@@ -491,6 +493,8 @@ namespace ClipX2.UI
                     int before = i - 1, after = i + 1;
                     while (before >= 0 && blank[before]) before--;
                     while (after < lines.Count && blank[after]) after++;
+                    if (cellBreaks.Count > 0 && Enumerable.Range(Math.Max(0, before) + 1, Math.Min(after, lines.Count - 1) - Math.Max(0, before))
+                        .Any(k => cellBreaks.Contains(lines[k].Start - 1))) continue; // not from one table cell to another
                     if (before < 0 || after >= lines.Count || IsBulletKind(kindForLevel(0) & 0xFFFF)) continue;
                     levels[i] = Math.Min(levels[before], levels[after]);
                     itemKind[i] = (kindForLevel(levels[i]) & 0xFFFF) | tomListNoNumber;
@@ -557,7 +561,7 @@ namespace ClipX2.UI
         public static (int Moved, bool AnyItems) ChangeListLevel(ClipXRichTextBox box, int delta, BulletOptions bullets)
         {
             int selStart = box.TextSelectionStart, selLength = box.TextSelectionLength;
-            string text = box.Text;
+            string text = box.TextByCell();
             List<Line> all = ListFormatter.LinesIn(text, 0, text.Length);
             List<Line> lines = ListFormatter.LinesIn(text, selStart, selStart + selLength);
             int moved = 0;

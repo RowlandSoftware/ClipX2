@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -45,10 +46,8 @@ namespace ClipX2.TextEngine.Export
         /// </summary>
         public static string ToHtml(FormattedDocument doc, RtfStyleSheet sheet = null)
         {
-            var labels = GetListLabels(doc);
             bool styled = IsStyled(doc, sheet); // from a word processor: its styles named (see DocumentExport.Styles)
             var sb = new StringBuilder();
-            var open = new Stack<(int Level, string Tag)>(); // open lists, innermost on top
 
             // The document's main font goes on a wrapper once; runs only state a font that differs.
             // (Styled: no wrapper, the styles give the fonts.)
@@ -61,69 +60,124 @@ namespace ClipX2.TextEngine.Export
                 sb.Append("\">");
             }
 
-            for (int i = 0; i < doc.Paragraphs.Count; i++)
-            {
-                FormattedParagraph p = doc.Paragraphs[i];
-                RtfStyle style = styled && p.StyleName != null ? sheet.ParagraphNamed(p.StyleName) : null;
-                // A Separator's I (numbered by its style, no text): a paragraph of that style, as in the RTF
-                bool styleNumbered = style != null && sheet.IsStyleNumbered(p.StyleName) && p.Runs.TrueForAll(r => r.Text.Trim().Length == 0);
-
-                if (p.ListKind == ListKind.None || styleNumbered)
-                {
-                    while (open.Count > 0) sb.Append("</li></").Append(open.Pop().Tag).Append('>');
-                    // Styled: never h1–h6. With an h tag anywhere, Word's Keep Source Formatting drops
-                    // every paragraph's style; a heading is a p of its style (p class=heading1 gives
-                    // Heading 1). A level the source has no style for: Word's / Writer's own "heading N".
-                    string tag = !styled && p.HeadingLevel >= 1 && p.HeadingLevel <= 6 ? "h" + p.HeadingLevel : "p"; // a heading: h1–h6
-                    bool builtInHeading = style != null && IsBuiltInHeading(p, style);
-                    sb.Append('<').Append(tag);
-                    if (style != null) sb.Append(" class=").Append(builtInHeading ? CssClass("heading " + p.HeadingLevel) : CssClass(style.Name));
-                    sb.Append(" style=\"").Append(builtInHeading ? "white-space:pre-wrap;" : style != null ? StyledParagraphStyle(p, style, !styleNumbered) : ParagraphStyle(p, true)).Append("\">");
-                    WriteRuns(sb, p);
-                    sb.Append("</").Append(tag).Append('>');
-                    continue;
-                }
-
-                // Close lists nested deeper than this item
-                while (open.Count > 0 && open.Peek().Level > p.ListLevel)
-                    sb.Append("</li></").Append(open.Pop().Tag).Append('>');
-
-                if (open.Count > 0 && open.Peek().Level == p.ListLevel)
-                {
-                    if (labels[i].StartsList)
-                        sb.Append("</li></").Append(open.Pop().Tag).Append('>');
-                    else
-                        sb.Append("</li>"); // next item of the same list
-                }
-
-                if (open.Count == 0 || open.Peek().Level < p.ListLevel)
-                {
-                    string tag = p.ListKind == ListKind.Bullet ? "ul" : "ol";
-                    sb.Append('<').Append(tag).Append(" style=\"margin-top:0;margin-bottom:0");
-                    if (tag == "ul" && p.BulletCharacter != null) // ◦ and ▪ as HTML's own circle and square
-                        sb.Append(p.BulletCharacter == "◦" || p.BulletCharacter == "○" ? ";list-style-type:circle"
-                            : p.BulletCharacter == "▪" || p.BulletCharacter == "■" ? ";list-style-type:square" : "");
-                    sb.Append('"');
-                    if (tag == "ol")
-                    {
-                        sb.Append(" type=\"").Append(HtmlListType(p.ListKind)).Append('"');
-                        if (labels[i].Number != 1) sb.Append(" start=\"").Append(labels[i].Number).Append('"');
-                    }
-                    sb.Append('>');
-                    open.Push((p.ListLevel, tag));
-                }
-
-                sb.Append("<li");
-                if (style != null) sb.Append(" class=").Append(CssClass(style.Name));
-                sb.Append(" style=\"").Append(style != null ? StyledParagraphStyle(p, style, false) : ParagraphStyle(p, false));
-                if (p.ListNumberStyle == ListNumberStyle.NoNumber) sb.Append("list-style-type:none;");
-                sb.Append("\">");
-                WriteRuns(sb, p);
-            }
-            while (open.Count > 0) sb.Append("</li></").Append(open.Pop().Tag).Append('>');
-
+            WriteBlocks(doc);
             if (!styled) sb.Append("</div>");
             return sb.ToString();
+
+            // The paragraphs, lists and tables of a document, or of a table cell
+            void WriteBlocks(FormattedDocument part)
+            {
+                var labels = GetListLabels(part);
+                var open = new Stack<(int Level, string Tag)>(); // open lists, innermost on top
+                for (int i = 0; i < part.Paragraphs.Count; i++)
+                {
+                    FormattedParagraph p = part.Paragraphs[i];
+                    if (p.Row != null)
+                    {
+                        while (open.Count > 0) sb.Append("</li></").Append(open.Pop().Tag).Append('>');
+                        var rows = new List<FormattedTableRow>();
+                        for (; i < part.Paragraphs.Count && part.Paragraphs[i].Row != null; i++) rows.Add(part.Paragraphs[i].Row);
+                        i--;
+                        WriteTable(rows);
+                        continue;
+                    }
+                    RtfStyle style = styled && p.StyleName != null ? sheet.ParagraphNamed(p.StyleName) : null;
+                    // A Separator's I (numbered by its style, no text): a paragraph of that style, as in the RTF
+                    bool styleNumbered = style != null && sheet.IsStyleNumbered(p.StyleName) && p.Runs.TrueForAll(r => r.Text.Trim().Length == 0);
+
+                    if (p.ListKind == ListKind.None || styleNumbered)
+                    {
+                        while (open.Count > 0) sb.Append("</li></").Append(open.Pop().Tag).Append('>');
+                        // Styled: never h1–h6. With an h tag anywhere, Word's Keep Source Formatting drops
+                        // every paragraph's style; a heading is a p of its style (p class=heading1 gives
+                        // Heading 1). A level the source has no style for: Word's / Writer's own "heading N".
+                        string tag = !styled && p.HeadingLevel >= 1 && p.HeadingLevel <= 6 ? "h" + p.HeadingLevel : "p"; // a heading: h1–h6
+                        bool builtInHeading = style != null && IsBuiltInHeading(p, style);
+                        sb.Append('<').Append(tag);
+                        if (style != null) sb.Append(" class=").Append(builtInHeading ? CssClass("heading " + p.HeadingLevel) : CssClass(style.Name));
+                        sb.Append(" style=\"").Append(builtInHeading ? "white-space:pre-wrap;" : style != null ? StyledParagraphStyle(p, style, !styleNumbered) : ParagraphStyle(p, true)).Append("\">");
+                        WriteRuns(sb, p);
+                        sb.Append("</").Append(tag).Append('>');
+                        continue;
+                    }
+
+                    // Close lists nested deeper than this item
+                    while (open.Count > 0 && open.Peek().Level > p.ListLevel)
+                        sb.Append("</li></").Append(open.Pop().Tag).Append('>');
+
+                    if (open.Count > 0 && open.Peek().Level == p.ListLevel)
+                    {
+                        if (labels[i].StartsList)
+                            sb.Append("</li></").Append(open.Pop().Tag).Append('>');
+                        else
+                            sb.Append("</li>"); // next item of the same list
+                    }
+
+                    if (open.Count == 0 || open.Peek().Level < p.ListLevel)
+                    {
+                        string tag = p.ListKind == ListKind.Bullet ? "ul" : "ol";
+                        sb.Append('<').Append(tag).Append(" style=\"margin-top:0;margin-bottom:0");
+                        if (tag == "ul" && p.BulletCharacter != null) // ◦ and ▪ as HTML's own circle and square
+                            sb.Append(p.BulletCharacter == "◦" || p.BulletCharacter == "○" ? ";list-style-type:circle"
+                                : p.BulletCharacter == "▪" || p.BulletCharacter == "■" ? ";list-style-type:square" : "");
+                        sb.Append('"');
+                        if (tag == "ol")
+                        {
+                            sb.Append(" type=\"").Append(HtmlListType(p.ListKind)).Append('"');
+                            if (labels[i].Number != 1) sb.Append(" start=\"").Append(labels[i].Number).Append('"');
+                        }
+                        sb.Append('>');
+                        open.Push((p.ListLevel, tag));
+                    }
+
+                    sb.Append("<li");
+                    if (style != null) sb.Append(" class=").Append(CssClass(style.Name));
+                    sb.Append(" style=\"").Append(style != null ? StyledParagraphStyle(p, style, false) : ParagraphStyle(p, false));
+                    if (p.ListNumberStyle == ListNumberStyle.NoNumber) sb.Append("list-style-type:none;");
+                    sb.Append("\">");
+                    WriteRuns(sb, p);
+                }
+                while (open.Count > 0) sb.Append("</li></").Append(open.Pop().Tag).Append('>');
+            }
+
+            void WriteTable(List<FormattedTableRow> rows)
+            {
+                sb.Append("<table cellspacing=\"0\" style=\"border-collapse:collapse\">");
+                List<int> grid = Grid(rows); // the edges any row has: a cell across several takes a colspan
+                int headings = 0;
+                while (headings < rows.Count && rows[headings].IsHeading) headings++;
+                for (int r = 0; r < rows.Count; r++)
+                {
+                    FormattedTableRow row = rows[r];
+                    if (r == 0) sb.Append(headings > 0 ? "<thead>" : "<tbody>");
+                    else if (r == headings) sb.Append("</thead><tbody>");
+                    sb.Append("<tr>");
+                    // A heading cell looks as it did in the editor, not bold and centred as browsers show a th
+                    string cellTag = r < headings ? "th" : "td";
+                    int left = 0;
+                    for (int c = 0; c < row.Cells.Count; c++)
+                    {
+                        sb.Append('<').Append(cellTag);
+                        if (row.ColumnEdges != null)
+                        {
+                            int from = c == 0 ? row.LeftEdge : row.ColumnEdges[c - 1];
+                            int right = Nearest(grid, row.ColumnEdges[c]);
+                            if (right - left > 1) sb.Append(" colspan=\"").Append(right - left).Append('"');
+                            left = Math.Max(left, right);
+                            int points = (int)Math.Round((row.ColumnEdges[c] - from) / 20.0);
+                            if (points > 0) sb.Append(" width=\"").Append((int)Math.Round(points * 96 / 72.0)).Append('"'); // pixels
+                        }
+                        sb.Append(" valign=\"top\" style=\"vertical-align:top;padding:0 5.4pt;");
+                        if (r < headings) sb.Append("font-weight:normal;text-align:left;");
+                        if (row.BorderWidth > 0) sb.Append("border:").Append(Pt(row.BorderWidth)).Append(" solid #000000;");
+                        sb.Append("\">");
+                        WriteBlocks(row.Cells[c]);
+                        sb.Append("</").Append(cellTag).Append('>');
+                    }
+                    sb.Append("</tr>");
+                }
+                sb.Append(headings == rows.Count ? "</thead></table>" : "</tbody></table>");
+            }
 
             void WriteRuns(StringBuilder s, FormattedParagraph para)
             {
@@ -135,12 +189,30 @@ namespace ClipX2.TextEngine.Export
             }
         }
 
+        /// <summary>The right edges of a table's columns, those within 2 points of each other as one.</summary>
+        private static List<int> Grid(List<FormattedTableRow> rows)
+        {
+            var edges = new SortedSet<int>();
+            foreach (FormattedTableRow row in rows) if (row.ColumnEdges != null) foreach (int e in row.ColumnEdges) edges.Add(e);
+            var grid = new List<int>();
+            foreach (int e in edges) if (grid.Count == 0 || e - grid[grid.Count - 1] > 40) grid.Add(e);
+            return grid;
+        }
+
+        /// <summary>Which column (from 1) ends at an edge.</summary>
+        private static int Nearest(List<int> grid, int edge)
+        {
+            int best = 0;
+            for (int i = 1; i < grid.Count; i++) if (Math.Abs(grid[i] - edge) < Math.Abs(grid[best] - edge)) best = i;
+            return best + 1;
+        }
+
         /// <summary>The font name and size covering the most characters.</summary>
         private static (string Name, float Size) MainFont(FormattedDocument doc)
         {
             var names = new Dictionary<string, int>();
             var sizes = new Dictionary<float, int>();
-            foreach (FormattedParagraph p in doc.Paragraphs)
+            foreach (FormattedParagraph p in doc.TextParagraphs())
                 foreach (FormattedRun r in p.Runs)
                 {
                     if (!string.IsNullOrEmpty(r.FontName))

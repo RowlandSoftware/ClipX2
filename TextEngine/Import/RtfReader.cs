@@ -31,6 +31,18 @@ namespace ClipX2.TextEngine.Import
             return named > 0;
         }
 
+        /// <summary>The number (\s) of the paragraph style with this name, or null if the RTF has none.</summary>
+        internal static int? ParagraphStyleNumber(string rtf, string name)
+        {
+            var span = RtfLexer.FindGroup(rtf, "stylesheet");
+            if (span == null) return null;
+            var sheet = new RtfStyleSheet();
+            ReadStyleSheet(rtf, span.Value, sheet);
+            foreach (RtfStyle s in sheet.Styles)
+                if (!s.IsCharacter && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) return s.Number;
+            return null;
+        }
+
         public static FormattedDocument Read(string rtf)
         {
             var sheet = new RtfStyleSheet();

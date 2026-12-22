@@ -16,6 +16,41 @@ namespace ClipX2.TextEngine.Export
         /// that Done can name them again: the word processor then applies its own styles.
         /// </summary>
         public ClipX2.TextEngine.Import.RtfStyleSheet Styles { get; set; }
+
+        /// <summary>Every paragraph of text: those in table cells in place of their rows.</summary>
+        public IEnumerable<FormattedParagraph> TextParagraphs()
+        {
+            foreach (FormattedParagraph p in Paragraphs)
+            {
+                if (p.Row == null) { yield return p; continue; }
+                foreach (FormattedDocument cell in p.Row.Cells)
+                    foreach (FormattedParagraph inner in cell.TextParagraphs()) yield return inner;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A table row: its cells, each a little document of its own. Rows one after another in
+    /// <see cref="FormattedDocument.Paragraphs"/> are one table.
+    /// </summary>
+    public sealed class FormattedTableRow
+    {
+        public List<FormattedDocument> Cells { get; } = new List<FormattedDocument>();
+
+        /// <summary>A heading row, repeated at the top of each page.</summary>
+        public bool IsHeading { get; set; }
+
+        /// <summary>Each cell's right edge, in twips from the margin; null if not known.</summary>
+        public IReadOnlyList<int> ColumnEdges { get; set; }
+
+        /// <summary>The first cell's left edge, in twips from the margin.</summary>
+        public int LeftEdge { get; set; }
+
+        /// <summary>The width of the cells' borders in points, 0 for none.</summary>
+        public float BorderWidth { get; set; }
+
+        /// <summary>The row's definition in the editor's RTF (\trowd … \cellx), or null.</summary>
+        public string Definition { get; set; }
     }
 
     /// <summary>One paragraph (ClipX's "line"), without its paragraph mark.</summary>
@@ -55,6 +90,12 @@ namespace ClipX2.TextEngine.Export
 
         /// <summary>The named paragraph style (a word processor's, e.g. "Body Text"), or null.</summary>
         public string StyleName { get; set; }
+
+        /// <summary>
+        /// A table row, or null for an ordinary paragraph. The row's own <see cref="Runs"/> are its
+        /// plain-text form: the cells with tabs between, a cell's paragraphs with spaces.
+        /// </summary>
+        public FormattedTableRow Row { get; set; }
     }
 
     /// <summary>Characters sharing the same formatting. A soft line break inside a paragraph is '\v'.</summary>

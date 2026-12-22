@@ -21,7 +21,7 @@ namespace ClipX2.TextEngine.Export
     {
         /// <summary>True if the document's paragraphs name styles from <paramref name="sheet"/>.</summary>
         private static bool IsStyled(FormattedDocument doc, RtfStyleSheet sheet) =>
-            sheet != null && doc.Paragraphs.Any(p => p.StyleName != null && sheet.ParagraphNamed(p.StyleName) != null);
+            sheet != null && doc.TextParagraphs().Any(p => p.StyleName != null && sheet.ParagraphNamed(p.StyleName) != null);
 
         /// <summary>
         /// The &lt;style&gt; element for the HTML's head: every paragraph and character style the
@@ -39,7 +39,7 @@ namespace ClipX2.TextEngine.Export
                 Add(Parent(s, sheet), list, depth + 1);
                 list.Add(s);
             }
-            foreach (FormattedParagraph p in doc.Paragraphs)
+            foreach (FormattedParagraph p in doc.TextParagraphs())
             {
                 Add(sheet.ParagraphNamed(p.StyleName), paragraphStyles);
                 foreach (FormattedRun r in p.Runs)
@@ -64,7 +64,7 @@ namespace ClipX2.TextEngine.Export
                 sb.Append("}\r\n");
             }
             // Heading levels the source has no style for: the word processor's own "heading N", by name only
-            var levels = new SortedSet<int>(doc.Paragraphs
+            var levels = new SortedSet<int>(doc.TextParagraphs()
                 .Where(p => { RtfStyle s = sheet.ParagraphNamed(p.StyleName); return s != null && IsBuiltInHeading(p, s); })
                 .Select(p => p.HeadingLevel));
             foreach (int level in levels)
