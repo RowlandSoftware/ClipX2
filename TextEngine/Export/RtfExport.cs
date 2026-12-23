@@ -58,13 +58,16 @@ namespace ClipX2.TextEngine.Export
             {
                 FormattedParagraph p = doc.Paragraphs[pi];
                 if (p.Row != null) { WriteRow(p.Row); continue; }
+                bool afterTable = pi > 0 && doc.Paragraphs[pi - 1].Row != null;
                 WriteParagraph(p, inTable: false);
+                // The editor always has a paragraph after a table: with nothing in it, not one more to paste
+                if (afterTable && pi == doc.Paragraphs.Count - 1 && p.Runs.All(r => r.Text.Length == 0)) continue;
                 if (pi < doc.Paragraphs.Count - 1 || (sheet.EndsWithParagraphMark && !forWriter)) body.Append("\\par").Append("\r\n");
             }
 
             void WriteRow(FormattedTableRow row)
             {
-                body.Append(RtfTables.DefinitionOf(row)).Append("\r\n");
+                body.Append(RtfTables.DefinitionOf(row, ColourIndex)).Append("\r\n");
                 foreach (FormattedDocument cell in row.Cells)
                 {
                     var inCell = cell.TextParagraphs().ToList();

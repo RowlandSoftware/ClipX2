@@ -268,6 +268,7 @@ namespace ClipX2.TextEngine.Import
             public int? CharStyle;
             public RtfCharFormat Char = new RtfCharFormat();
             public int Uc = 1;
+            public bool InTable; // \intbl
             public bool Skip;
             public bool GroupStart;
             public bool Star;
@@ -339,6 +340,7 @@ namespace ClipX2.TextEngine.Import
                             if (lex.Char == '*' && _state.GroupStart) _state.Star = true;
                             break;
                         case RtfLexer.Kind.Word:
+                            _wordStart = lex.Start; _wordEnd = lex.Position;
                             Word(lex.Word, lex.Param);
                             break;
                         case RtfLexer.Kind.Text:
@@ -367,8 +369,13 @@ namespace ClipX2.TextEngine.Import
                 switch (word)
                 {
                     case "par": Finish(final: false); return;
-                    case "row": Finish(final: false); return;
-                    case "pard": s.ParaStyle = 0; s.Para = new RtfParaFormat(); s.List = null; s.ListLevel = 0; return;
+                    case "trowd": _rowStart = _wordStart; _rowEnd = _wordEnd; return;
+                    case "cellx": if (_rowStart >= 0) _rowEnd = _wordEnd; return;
+                    case "intbl": s.InTable = true; return;
+                    case "cell": s.InTable = true; Finish(final: false); EndCell(); return;
+                    case "row": EndRow(); return;
+                    case "nestcell": case "nestrow": throw new NotSupportedException("A table in a table cell"); // left to the editor's own reader
+                    case "pard": s.InTable = false; s.ParaStyle = 0; s.Para = new RtfParaFormat(); s.List = null; s.ListLevel = 0; return;
                     case "plain": s.Char = new RtfCharFormat(); s.CharStyle = null; return;
                     case "s": s.ParaStyle = param ?? 0; return;
                     case "cs": s.CharStyle = param; return;
@@ -378,7 +385,7 @@ namespace ClipX2.TextEngine.Import
                     case "u":
                         if (param.HasValue) { int u = param.Value; Append((char)(u < 0 ? u + 65536 : u)); _uskip = s.Uc; }
                         return;
-                    case "tab": case "cell": Append('\t'); return;
+                    case "tab": Append('\t'); return;
                     case "line": Append('\v'); return;
                     case "emdash": Append('—'); return;
                     case "endash": Append('–'); return;
@@ -424,6 +431,31 @@ namespace ClipX2.TextEngine.Import
             }
 
             private bool _sawParagraph;
+
+            // The table row being read: its definition's place in the RTF, its cells, and the
+            // paragraphs so far of the next one
+            private int _wordStart, _wordEnd, _rowStart = -1, _rowEnd;
+            private FormattedTableRow _row;
+            private FormattedDocument _cell;
+
+            private void EndCell()
+            {
+                _row = _row ?? new FormattedTableRow();
+                _row.Cells.Add(_cell ?? new FormattedDocument());
+                _cell = null;
+            }
+
+            private void EndRow()
+            {
+                if (_runs.Count > 0 || _cell != null) { Finish(final: false); EndCell(); } // a last cell without its end
+                if (_row == null) return;
+                if (_rowStart < 0) throw new FormatException("A table row without its columns");
+                _row.Definition = _rtf.Substring(_rowStart, _rowEnd - _rowStart);
+                _row.DefinitionColours = _sheet.Colours;
+                _doc.Paragraphs.Add(RtfTables.RowParagraph(_row));
+                _row = null;
+                _sawParagraph = true;
+            }
 
             private void Finish(bool final)
             {
@@ -492,7 +524,13 @@ namespace ClipX2.TextEngine.Import
                 }
 
                 _sheet.Count(p.StyleName);
-                _doc.Paragraphs.Add(p);
+                if (s.InTable)
+                {
+                    _sheet.CountInTable(p.StyleName);
+                    _cell = _cell ?? new FormattedDocument();
+                    _cell.Paragraphs.Add(p);
+                }
+                else _doc.Paragraphs.Add(p);
             }
 
             private readonly Dictionary<(int List, int Level), int> _numbers = new Dictionary<(int, int), int>();

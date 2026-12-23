@@ -48,8 +48,9 @@ namespace ClipX2.UI
         /// throws: a failure leaves the batch to be sent next time. Call on the UI thread (the
         /// counts are changed there); only the sending itself runs in the background.
         /// </summary>
+        /// <param name="sending">Called just before anything is sent (to say so in the status bar).</param>
         /// <returns>What happened, for the record (null if nothing was sent).</returns>
-        public static async Task<string> UploadIfDueAsync(bool force = false)
+        public static async Task<string> UploadIfDueAsync(bool force = false, Action sending = null)
         {
             if (_busy || AppSettings.Current.ShareUsage != true) return null;
             UsageStatistics u = UsageStatistics.Current;
@@ -61,7 +62,11 @@ namespace ClipX2.UI
             try
             {
                 string body = Body(u.InstallId, batch);
-                var (status, reply) = await PostAsync(Address, body).ConfigureAwait(true);
+                sending?.Invoke();
+                // All of it on another thread: finding a proxy, the name lookup and a firewall's or
+                // virus checker's first look at the connection can take seconds
+                string address = Address;
+                var (status, reply) = await Task.Run(() => PostAsync(address, body)).ConfigureAwait(true);
                 if (status == 200 && IsOk(reply))
                 {
                     u.Confirmed();

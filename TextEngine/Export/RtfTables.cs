@@ -56,6 +56,7 @@ namespace ClipX2.TextEngine.Export
         /// </summary>
         public static void Describe(FormattedDocument doc, string rtf, IReadOnlyList<bool> headings)
         {
+            List<int?> colours = null;
             var rows = new List<FormattedTableRow>();
             foreach (FormattedParagraph p in doc.Paragraphs) if (p.Row != null) rows.Add(p.Row);
             if (rows.Count == 0) return;
@@ -74,14 +75,59 @@ namespace ClipX2.TextEngine.Export
                 Match border = Regex.Match(defs[i].Definition, @"\\clbrdr[tlbr]\\brdrw(\d+)");
                 if (border.Success) rows[i].BorderWidth = int.Parse(border.Groups[1].Value) / 20f;
                 rows[i].Definition = defs[i].Definition;
+                colours = colours ?? Colours(rtf);
+                rows[i].DefinitionColours = colours;
+                int? Rgb(Match m) => m.Success && int.TryParse(m.Groups[1].Value, out int n) && n > 0 && n < colours.Count ? colours[n] : null;
+                rows[i].BorderColour = Rgb(Regex.Match(defs[i].Definition, @"\\brdrcf(\d+)"));
+                var backgrounds = new List<int?>();
+                foreach (string cell in Regex.Split(defs[i].Definition, @"\\cellx-?\d+")) backgrounds.Add(Rgb(Regex.Match(cell, @"\\clcbpat(\d+)")));
+                backgrounds.RemoveAt(backgrounds.Count - 1); // after the last cell
+                rows[i].Backgrounds = backgrounds;
             }
         }
 
+        /// <summary>An RTF text's colour table: 0xRRGGBB by number, null for automatic.</summary>
+        private static List<int?> Colours(string rtf)
+        {
+            var colours = new List<int?>();
+            Match table = Regex.Match(rtf, @"\{\\colortbl\s*([^{}]*)\}");
+            if (!table.Success) return colours;
+            string[] entries = table.Groups[1].Value.Split(';');
+            for (int i = 0; i < entries.Length - 1; i++)
+            {
+                Match red = Regex.Match(entries[i], @"\\red(\d+)"), green = Regex.Match(entries[i], @"\\green(\d+)"), blue = Regex.Match(entries[i], @"\\blue(\d+)");
+                colours.Add(red.Success && green.Success && blue.Success
+                    ? int.Parse(red.Groups[1].Value) << 16 | int.Parse(green.Groups[1].Value) << 8 | int.Parse(blue.Groups[1].Value) : (int?)null);
+            }
+            return colours;
+        }
+
         /// <summary>
-        /// A row's definition for <see cref="RtfExport"/>: the editor's (without its colours, whose
-        /// numbers belong to another colour table), or a plain one of equal columns.
+        /// A paragraph standing for a table row, with its plain-text form: a tab between cells, a
+        /// space between a cell's paragraphs.
         /// </summary>
-        internal static string DefinitionOf(FormattedTableRow row)
+        internal static FormattedParagraph RowParagraph(FormattedTableRow row)
+        {
+            var p = new FormattedParagraph { Row = row };
+            for (int c = 0; c < row.Cells.Count; c++)
+            {
+                if (c > 0) p.Runs.Add(new FormattedRun { Text = "\t" });
+                bool first = true;
+                foreach (FormattedParagraph inner in row.Cells[c].TextParagraphs())
+                {
+                    if (!first && inner.Runs.Count > 0) p.Runs.Add(new FormattedRun { Text = " " });
+                    p.Runs.AddRange(inner.Runs);
+                    first = false;
+                }
+            }
+            return p;
+        }
+
+        /// <summary>
+        /// A row's definition for another RTF text: its own, or a plain one of equal columns.
+        /// <paramref name="colourIndex"/> gives a colour's number in that text's colour table.
+        /// </summary>
+        public static string DefinitionOf(FormattedTableRow row, Func<int?, int> colourIndex)
         {
             string def = row.Definition;
             if (string.IsNullOrEmpty(def))
@@ -90,7 +136,12 @@ namespace ClipX2.TextEngine.Export
                 for (int i = 1; i <= row.Cells.Count; i++) sb.Append("\\cellx").Append(9000 * i / row.Cells.Count);
                 def = sb.ToString();
             }
-            def = Regex.Replace(def, @"\\(brdrcf|clcbpat|clcfpat|trcbpat|trcfpat)\d+ ?", "");
+            def = Regex.Replace(def, @"\\(brdrcf|clcbpat|clcfpat|trcbpat|trcfpat|clcbpatraw|clcfpatraw)(\d+)( ?)", m =>
+            {
+                int n = int.Parse(m.Groups[2].Value);
+                int? rgb = row.DefinitionColours != null && n < row.DefinitionColours.Count ? row.DefinitionColours[n] : null;
+                return rgb.HasValue ? "\\" + m.Groups[1].Value + colourIndex(rgb) + m.Groups[3].Value : m.Groups[3].Value;
+            });
             return row.IsHeading ? WithHeading(def) : def;
         }
 

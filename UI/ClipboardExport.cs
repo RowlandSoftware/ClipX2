@@ -181,6 +181,7 @@ namespace ClipX2.UI
                         if (row.Row != null)
                         {
                             if (!cellStarted) row.Row.Cells.Add(new FormattedDocument());
+                            if (paraText.Length > 0 && paraText[0] == ClipXRichTextBox.MergedUp) row.Row.MergedUp.Add(row.Row.Cells.Count - 1);
                             row.Row.Cells[row.Row.Cells.Count - 1].Paragraphs.Add(p);
                         }
                         rowHasCells = true;
@@ -270,7 +271,7 @@ namespace ClipX2.UI
         {
             string text = range.Text ?? "";
             text = text.Replace("￼", ""); // embedded objects (pictures) can't be exported as text
-            text = text.Replace(CellEnd.ToString(), "").Replace(RowStart.ToString(), "").Replace(RowEnd.ToString(), ""); // table marks
+            text = text.Replace(CellEnd.ToString(), "").Replace(RowStart.ToString(), "").Replace(RowEnd.ToString(), "").Replace(ClipXRichTextBox.MergedUp.ToString(), ""); // table marks
             if (text.Length == 0) return null;
 
             var r = new FormattedRun { Text = text };

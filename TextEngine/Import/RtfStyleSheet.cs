@@ -231,6 +231,24 @@ namespace ClipX2.TextEngine.Import
             Usage[name] = n + 1;
         }
 
+        /// <summary>As <see cref="Usage"/>, only the paragraphs in table cells.</summary>
+        public Dictionary<string, int> TableUsage { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        internal void CountInTable(string name)
+        {
+            if (name == null) return;
+            TableUsage.TryGetValue(name, out int n);
+            TableUsage[name] = n + 1;
+        }
+
+        /// <summary>How many paragraphs used a style in table cells, or outside them.</summary>
+        public int UsageOf(string name, bool inTable)
+        {
+            if (name == null) return 0;
+            TableUsage.TryGetValue(name, out int cells);
+            return inTable ? cells : UsageOf(name) - cells;
+        }
+
         public int UsageOf(string name) => name != null && Usage.TryGetValue(name, out int n) ? n : 0;
 
         /// <summary>The document's own default character formatting (before any style).</summary>

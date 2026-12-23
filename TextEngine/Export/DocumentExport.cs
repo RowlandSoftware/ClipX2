@@ -157,7 +157,15 @@ namespace ClipX2.TextEngine.Export
                     int left = 0;
                     for (int c = 0; c < row.Cells.Count; c++)
                     {
+                        if (row.MergedUp.Contains(c) && r > 0)
+                        {
+                            if (row.ColumnEdges != null) left = Math.Max(left, Nearest(grid, row.ColumnEdges[c])); // part of the cell above
+                            continue;
+                        }
                         sb.Append('<').Append(cellTag);
+                        int down = 1;
+                        while (r + down < (r < headings ? headings : rows.Count) && MergedInto(row, c, rows[r + down], grid)) down++;
+                        if (down > 1) sb.Append(" rowspan=\"").Append(down).Append('"');
                         if (row.ColumnEdges != null)
                         {
                             int from = c == 0 ? row.LeftEdge : row.ColumnEdges[c - 1];
@@ -169,7 +177,9 @@ namespace ClipX2.TextEngine.Export
                         }
                         sb.Append(" valign=\"top\" style=\"vertical-align:top;padding:0 5.4pt;");
                         if (r < headings) sb.Append("font-weight:normal;text-align:left;");
-                        if (row.BorderWidth > 0) sb.Append("border:").Append(Pt(row.BorderWidth)).Append(" solid #000000;");
+                        if (row.BorderWidth > 0) sb.Append("border:").Append(Pt(row.BorderWidth)).Append(" solid ").Append(Hex(row.BorderColour ?? 0)).Append(';');
+                        if (row.Backgrounds != null && c < row.Backgrounds.Count && row.Backgrounds[c].HasValue)
+                            sb.Append("background-color:").Append(Hex(row.Backgrounds[c].Value)).Append(';');
                         sb.Append("\">");
                         WriteBlocks(row.Cells[c]);
                         sb.Append("</").Append(cellTag).Append('>');
@@ -197,6 +207,16 @@ namespace ClipX2.TextEngine.Export
             var grid = new List<int>();
             foreach (int e in edges) if (grid.Count == 0 || e - grid[grid.Count - 1] > 40) grid.Add(e);
             return grid;
+        }
+
+        /// <summary>Whether the cell under a row's cell is merged into it.</summary>
+        private static bool MergedInto(FormattedTableRow row, int cell, FormattedTableRow below, List<int> grid)
+        {
+            if (below.MergedUp.Count == 0) return false;
+            if (row.ColumnEdges == null || below.ColumnEdges == null) return below.MergedUp.Contains(cell);
+            int column = Nearest(grid, row.ColumnEdges[cell]);
+            foreach (int c in below.MergedUp) if (c < below.ColumnEdges.Count && Nearest(grid, below.ColumnEdges[c]) == column) return true;
+            return false;
         }
 
         /// <summary>Which column (from 1) ends at an edge.</summary>

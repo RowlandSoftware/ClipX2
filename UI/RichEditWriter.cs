@@ -22,6 +22,7 @@ namespace ClipX2.UI
 
         public static void Write(ClipXRichTextBox box, FormattedDocument doc, Font baseFont)
         {
+            if (doc.Paragraphs.Any(p => p.Row != null)) { WriteWithTables(box, doc, baseFont); return; }
             string text = string.Join("\n", doc.Paragraphs.Select(p => string.Concat(p.Runs.Select(r => r.Text))));
             using (box.BeginBulkEdit())
             {
@@ -64,6 +65,110 @@ namespace ClipX2.UI
         }
 
         /// <summary>
+        /// A document with tables: the editor can only be given a table as RTF, so it gets the
+        /// text and the tables that way, unformatted, then each paragraph and run its formatting,
+        /// in the cells as outside them. Throws if the editor didn't make the same paragraphs of it.
+        /// </summary>
+        private static void WriteWithTables(ClipXRichTextBox box, FormattedDocument doc, Font baseFont)
+        {
+            using (box.BeginBulkEdit())
+            {
+                box.Rtf = Skeleton(doc, baseFont);
+                var paragraphs = doc.TextParagraphs().ToList();
+                var places = box.EditorParagraphs();
+                // The editor always has a paragraph after a table: one more if the text ends with one
+                bool endsWithTable = doc.Paragraphs[doc.Paragraphs.Count - 1].Row != null;
+                if (places.Count != paragraphs.Count + (endsWithTable ? 1 : 0)) throw new InvalidOperationException("The table came out differently");
+
+                box.EditDocument(tom =>
+                {
+                    ITextRange range = tom.Range(0, 0);
+                    try
+                    {
+                        for (int i = 0; i < paragraphs.Count; i++)
+                        {
+                            int at = places[i].Start;
+                            range.SetRange(at, at);
+                            range.Expand(tomParagraph);
+                            WriteParagraph(range, paragraphs[i]);
+                            foreach (FormattedRun run in paragraphs[i].Runs)
+                            {
+                                int length = Math.Min(run.Text.Length, places[i].End - at);
+                                if (length > 0 && HasFormatting(run))
+                                {
+                                    range.SetRange(at, at + length);
+                                    WriteRun(range, run);
+                                }
+                                at += length;
+                            }
+                        }
+                    }
+                    finally { Marshal.ReleaseComObject(range); }
+                });
+                box.Select(0, 0);
+            }
+        }
+
+        /// <summary>RTF of a document's text and tables only: their columns, borders and shading, but none of the text's formatting.</summary>
+        private static string Skeleton(FormattedDocument doc, Font baseFont)
+        {
+            var colours = new System.Collections.Generic.List<int>();
+            int ColourIndex(int? rgb)
+            {
+                if (rgb == null) return 0;
+                int at = colours.IndexOf(rgb.Value);
+                if (at < 0) { colours.Add(rgb.Value); at = colours.Count - 1; }
+                return at + 1; // 0 is automatic
+            }
+
+            var body = new System.Text.StringBuilder();
+            void Text(FormattedParagraph p)
+            {
+                foreach (FormattedRun run in p.Runs)
+                    foreach (char c in run.Text)
+                        switch (c)
+                        {
+                            case '\\': case '{': case '}': body.Append('\\').Append(c); break;
+                            case '\t': body.Append("\\tab "); break;
+                            case '\v': body.Append("\\line "); break;
+                            case '\r': case '\n': break;
+                            default:
+                                if (c >= ' ' && c < 0x80) body.Append(c);
+                                else body.Append("\\u").Append((short)c).Append('?');
+                                break;
+                        }
+            }
+            for (int i = 0; i < doc.Paragraphs.Count; i++)
+            {
+                FormattedParagraph p = doc.Paragraphs[i];
+                if (p.Row == null)
+                {
+                    body.Append("\\pard ");
+                    Text(p);
+                    if (i < doc.Paragraphs.Count - 1) body.Append("\\par\r\n");
+                    continue;
+                }
+                body.Append(RtfTables.DefinitionOf(p.Row, ColourIndex)).Append("\r\n");
+                foreach (FormattedDocument cell in p.Row.Cells)
+                {
+                    bool first = true;
+                    foreach (FormattedParagraph inner in cell.TextParagraphs())
+                    {
+                        body.Append(first ? "" : "\\par\r\n").Append("\\pard\\intbl ");
+                        Text(inner);
+                        first = false;
+                    }
+                    body.Append(first ? "\\pard\\intbl\\cell\r\n" : "\\cell\r\n");
+                }
+                body.Append("\\row\r\n");
+            }
+            string font = (baseFont?.Name ?? "Segoe UI").Replace("\\", "").Replace("{", "").Replace("}", "").Replace(";", "");
+            var rtf = new System.Text.StringBuilder("{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fnil ").Append(font).Append(";}}{\\colortbl;");
+            foreach (int c in colours) rtf.Append("\\red").Append((c >> 16) & 0xFF).Append("\\green").Append((c >> 8) & 0xFF).Append("\\blue").Append(c & 0xFF).Append(';');
+            return rtf.Append("}\r\n\\f0\\fs").Append((int)Math.Round((baseFont?.SizeInPoints ?? 10f) * 2)).Append(' ').Append(body).Append('}').ToString();
+        }
+
+        /// <summary>
         /// After the editor has read RTF itself: bullets on deeper levels get their level's bullet
         /// (◦, ▪ … as ClipX's own lists, demoting, and typed lists made live have them). The
         /// editor's RTF reader drops a level's bullet character, even from RTF it wrote itself, and
@@ -76,11 +181,9 @@ namespace ClipX2.UI
             box.EditDocument(tom =>
             {
                 read?.Invoke();
-                string text = box.Text;
-                if (text.Length == 0) return;
-                foreach (var line in ClipX2.TextEngine.ListFormatter.LinesIn(text, 0, text.Length))
+                foreach (var (start, _) in box.EditorParagraphs())
                 {
-                    ITextRange range = tom.Range(line.Start, line.Start);
+                    ITextRange range = tom.Range(start, start);
                     object para = range.Para;
                     try
                     {

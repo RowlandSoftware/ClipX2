@@ -286,7 +286,10 @@ namespace ClipX2
             if (s.ShareUsage != true) return;
             await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(20));
             if (IsDisposed) return;
-            await UsageUploader.UploadIfDueAsync();
+            const string uploading = "Usage statistics being uploaded…";
+            string result = await UsageUploader.UploadIfDueAsync(sending: () => ShowStatus(uploading));
+            if (IsDisposed || _statusHint?.Text != uploading) return; // another message has taken its place
+            NoteUntilNextAction(result == "sent" ? "Usage statistics uploaded. Thank you" : ""); // if it failed, it tries again at the next start
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

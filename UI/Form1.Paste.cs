@@ -267,7 +267,7 @@ namespace ClipX2
             NoteUntilNextAction(string.Join("; ", new[] { _preparedKeptTable ? TableNoteText : null, PicturesNote(ignored) }.Where(m => m != null)));
         }
 
-        private const string TableNoteText = "Tables kept as tables; the text's paragraph style names can't be kept with them yet";
+        private const string TableNoteText = "Tables kept as tables; the text's paragraph style names couldn't be kept with them";
 
         /************ Dropping ************/
 

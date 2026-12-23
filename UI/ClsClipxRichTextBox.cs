@@ -811,6 +811,19 @@ public class ClipXRichTextBox : RichTextBox
         public string Text;
     }
 
+    /// <summary>What the editor has as the text of a cell merged into the one above it.</summary>
+    internal const char MergedUp = '\uFFFF';
+
+    /// <summary>
+    /// Whether any of a table's cells is merged downwards over several rows: such rows can't be
+    /// put in another order (the editor would make a tangle of them, and word processors refuse too).
+    /// </summary>
+    public bool HasCellsMergedDown(IReadOnlyList<TableRow> table)
+    {
+        string story = StoryText();
+        return story != null && table.Any(r => story.IndexOf(MergedUp, r.Start, Math.Min(r.End, story.Length) - r.Start) >= 0);
+    }
+
     /// <summary>
     /// The editor's own text (TOM positions): as <see cref="TextBoxBase.Text"/>, but with
     /// paragraph marks as \r and, in a table, each row's marks (U+FFF9 and \r at its start, U+0007
@@ -901,6 +914,25 @@ public class ClipXRichTextBox : RichTextBox
         var lines = ListFormatter.LinesIn(story.Replace('\r', '\n').Replace('\u0007', '\n'), start, end);
         lines.RemoveAll(l => l.Start < story.Length && (story[l.Start] == '\uFFF9' || story[l.Start] == '\uFFFB')); // a row's own marks
         return lines;
+    }
+
+    /// <summary>
+    /// Every paragraph of text, in the editor's own positions without its mark: in a table, those
+    /// of the cells. The same paragraphs, in the same order, as the document model's
+    /// (<see cref="ClipX2.TextEngine.Export.FormattedDocument.TextParagraphs"/>).
+    /// </summary>
+    internal List<(int Start, int End)> EditorParagraphs()
+    {
+        var result = new List<(int, int)>();
+        string story = StoryText() ?? "\r";
+        int start = 0;
+        for (int i = 0; i < story.Length; i++)
+        {
+            if (story[i] != '\r' && story[i] != '\u0007') continue;
+            if (story[start] != '\uFFF9' && story[start] != '\uFFFB') result.Add((start, i)); // not a row's own marks
+            start = i + 1;
+        }
+        return result;
     }
 
     private bool? _hasTable;
@@ -1055,7 +1087,7 @@ public class ClipXRichTextBox : RichTextBox
                 {
                     if (c == '\u0007') text.Append('\t');
                     else if (c == '\r' || c == '\v') { if (text.Length > 0 && text[text.Length - 1] != '\t') text.Append(' '); }
-                    else if (c != '\uFFF9' && c != '\uFFFB') text.Append(c);
+                    else if (c != '\uFFF9' && c != '\uFFFB' && c != MergedUp) text.Append(c);
                 }
                 if (table == null || rowStart != lastEnd) tables.Add(table = new List<TableRow>()); // rows that don't touch: another table
                 table.Add(new TableRow { Start = rowStart, End = end, Text = text.ToString().TrimEnd('\t') });
@@ -1576,10 +1608,12 @@ public class ClipXRichTextBox : RichTextBox
         if (sheet == null) return false;
         var doc = RichEditReader.Read(this);
         ClipX2.TextEngine.Export.StyleMatcher.Apply(doc, sheet);
-        int start = SelectionStart, length = SelectionLength;
+        (int start, int selectionEnd) = EditorSelection();
+        int length = selectionEnd - start;
+        var paragraphs = doc.TextParagraphs().ToList();
 
         ClipX2.TextEngine.Import.RtfCharFormat StyleAt(int paragraph) =>
-            (sheet.ParagraphNamed(doc.Paragraphs[paragraph].StyleName) ?? sheet.Paragraph(0))?.ResolvedChar;
+            (sheet.ParagraphNamed(paragraphs[paragraph].StyleName) ?? sheet.Paragraph(0))?.ResolvedChar;
 
         void Plain(dynamic f, ClipX2.TextEngine.Import.RtfCharFormat ch)
         {
@@ -1597,32 +1631,25 @@ public class ClipXRichTextBox : RichTextBox
             if (ch?.Language is int lang && lang > 0) f.LanguageID = lang;
         }
 
-        // Which paragraph each position is in: the paragraphs' lengths, each ended by one mark
-        var starts = new List<int>();
-        int pos = 0;
-        foreach (var p in doc.Paragraphs)
-        {
-            starts.Add(pos);
-            pos += p.Runs.Sum(r => r.Text.Length) + 1;
-        }
-        if (starts.Count == 0) return false;
+        // Where each paragraph is in the editor (in a table, each cell's own)
+        var places = EditorParagraphs();
+        if (places.Count == 0 || places.Count != paragraphs.Count) return false;
 
         if (typingOnly)
         {
-            int at = Math.Max(0, starts.FindLastIndex(s => s <= start));
+            int at = Math.Max(0, places.FindLastIndex(p => p.Start <= start));
             ChangeCharacterFormat(f => Plain(f, StyleAt(at)));
             return true;
         }
 
-        int from = length > 0 ? start : 0, to = length > 0 ? start + length : TextLength;
+        int from = length > 0 ? start : 0, to = length > 0 ? start + length : int.MaxValue;
         using (BeginBulkEdit())
         {
             EditWithTom(tom =>
             {
-                for (int i = 0; i < starts.Count; i++)
+                for (int i = 0; i < places.Count; i++)
                 {
-                    int end = i + 1 < starts.Count ? starts[i + 1] - 1 : TextLength;
-                    int a = Math.Max(from, starts[i]), b = Math.Min(to, end);
+                    int a = Math.Max(from, places[i].Start), b = Math.Min(to, places[i].End);
                     if (b <= a) continue;
                     ITextRange range = tom.Range(a, b);
                     object font = range.Font;
@@ -1638,7 +1665,7 @@ public class ClipXRichTextBox : RichTextBox
                     }
                 }
             });
-            Select(start, length);
+            SelectEditor(start, selectionEnd);
         }
         return true;
     }

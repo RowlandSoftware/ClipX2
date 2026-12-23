@@ -37,6 +37,9 @@ namespace ClipX2.TextEngine.Export
     {
         public List<FormattedDocument> Cells { get; } = new List<FormattedDocument>();
 
+        /// <summary>The cells (by number, from 0) that are merged into the one above: they have nothing of their own.</summary>
+        public HashSet<int> MergedUp { get; } = new HashSet<int>();
+
         /// <summary>A heading row, repeated at the top of each page.</summary>
         public bool IsHeading { get; set; }
 
@@ -49,8 +52,17 @@ namespace ClipX2.TextEngine.Export
         /// <summary>The width of the cells' borders in points, 0 for none.</summary>
         public float BorderWidth { get; set; }
 
-        /// <summary>The row's definition in the editor's RTF (\trowd … \cellx), or null.</summary>
+        /// <summary>The row's definition in RTF (\trowd … \cellx), or null.</summary>
         public string Definition { get; set; }
+
+        /// <summary>The colours <see cref="Definition"/>'s numbers stand for (0xRRGGBB; null for automatic), or null if not known.</summary>
+        public IReadOnlyList<int?> DefinitionColours { get; set; }
+
+        /// <summary>Each cell's background colour (0xRRGGBB), null for none; null if not known.</summary>
+        public IReadOnlyList<int?> Backgrounds { get; set; }
+
+        /// <summary>The borders' colour (0xRRGGBB), or null for automatic.</summary>
+        public int? BorderColour { get; set; }
     }
 
     /// <summary>One paragraph (ClipX's "line"), without its paragraph mark.</summary>

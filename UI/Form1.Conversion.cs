@@ -96,20 +96,24 @@ namespace ClipX2
         {
             target.SourceStyles = null;
             target.ClearHeadingRows();
-            // For now, a table (\trowd) is read by the editor, which keeps it as a table; ClipX's
-            // reader would flatten it to tabs, splitting rows whose cells have several lines.
-            // The style names go with it (Done can't name Writer's styles again for this text).
-            LastReadKeptTable = rtf.IndexOf("\\trowd", StringComparison.Ordinal) >= 0 && RtfReader.HasNamedStyles(rtf);
-            if (RtfReader.HasNamedStyles(rtf) && !LastReadKeptTable)
+            LastReadKeptTable = false;
+            bool table = rtf.IndexOf("\\trowd", StringComparison.Ordinal) >= 0;
+            if (RtfReader.HasNamedStyles(rtf))
             {
                 try
                 {
                     FormattedDocument doc = RtfReader.Read(rtf);
                     RichEditWriter.Write(target, doc, RichBaseFont());
                     target.SourceStyles = doc.Styles;
+                    if (table) target.MarkHeadingRows(TableHeadings.InRtf(rtf, html)); // sorting keeps them at the top
                     return;
                 }
-                catch (Exception) { /* the editor's own reader instead */ }
+                catch (Exception)
+                {
+                    // The editor's own reader instead. A table ClipX can't read (one inside another's
+                    // cell) is kept so, but the style names go: Done can't name them again
+                    LastReadKeptTable = table;
+                }
             }
             target.Rtf = rtf;
             RichEditWriter.BulletsByLevel(target); // the editor's reader shows • on every level
@@ -136,7 +140,7 @@ namespace ClipX2
             return new ClipboardOffer { HasRtf = hasRtf, HasText = hasText, Html = html };
         }
 
-        /// <summary>The RTF last read had named styles and a table: read by the editor, without its style names (<see cref="LoadRtf"/>).</summary>
+        /// <summary>The RTF last read had named styles and a table ClipX couldn't read: read by the editor, without its style names (<see cref="LoadRtf"/>).</summary>
         [ThreadStatic] internal static bool LastReadKeptTable;
 
         /// <summary>The note for that, or null.</summary>

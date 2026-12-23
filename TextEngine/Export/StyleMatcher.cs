@@ -23,29 +23,36 @@ namespace ClipX2.TextEngine.Export
             List<RtfStyle> characterStyles = sheet.Styles.Where(s => s.IsCharacter && s.ResolvedChar != null && !s.ResolvedChar.IsEmpty).ToList();
             if (paragraphStyles.Count == 0) return;
 
-            foreach (FormattedParagraph p in doc.Paragraphs.Concat(doc.TextParagraphs()).Distinct().ToList()) // rows, and what is in their cells
+            var inCells = new HashSet<FormattedParagraph>(doc.Paragraphs.Where(p => p.Row != null).SelectMany(p => p.Row.Cells).SelectMany(c => c.TextParagraphs()));
+            foreach (FormattedParagraph p in doc.Paragraphs.Concat(inCells)) // rows (as text), and what is in their cells
             {
+                bool inTable = p.Row != null || inCells.Contains(p);
                 FormattedRun main = p.Runs.Where(r => r.Text.Trim().Length > 0).OrderByDescending(r => r.Text.Length).FirstOrDefault();
 
                 // The heading level first (it is what the paragraph is: a heading set in the editor
                 // stays a heading at that level), then the look. "Heading N" wins a close call.
-                List<RtfStyle> candidates = paragraphStyles.Where(s => s.HeadingLevel == p.HeadingLevel).ToList();
+                // In a table cell the editor keeps no level, so a heading style the source used in its
+                // tables counts by its look like any other
+                bool levelKnown = !inTable || p.HeadingLevel > 0;
+                List<RtfStyle> candidates = paragraphStyles.Where(s => s.HeadingLevel == p.HeadingLevel
+                    || !levelKnown && sheet.UsageOf(s.Name, inTable: true) > 0).ToList();
                 if (candidates.Count == 0) candidates = paragraphStyles;
 
                 RtfStyle best = null;
                 float bestDistance = float.MaxValue;
                 foreach (RtfStyle s in candidates)
                 {
-                    float d = Distance(p, main, s, sheet);
+                    float d = Distance(p, main, s, sheet, levelKnown);
                     if (p.HeadingLevel > 0 && !IsHeadingNamed(s, p.HeadingLevel)) d += HeadingNameBonus;
                     if (best == null || d < bestDistance - 0.001f
-                        || (Math.Abs(d - bestDistance) < 0.001f && Better(s, best, sheet)))
+                        || (Math.Abs(d - bestDistance) < 0.001f && Better(s, best, sheet, inTable)))
                     {
                         best = s;
                         bestDistance = d;
                     }
                 }
                 p.StyleName = best.Name;
+                if (!levelKnown && p.Row == null) p.HeadingLevel = best.HeadingLevel;
                 foreach (FormattedRun r in p.Runs)
                     r.CharacterStyle = CharacterStyleFor(r, best.ResolvedChar, characterStyles, sheet);
             }
@@ -58,8 +65,14 @@ namespace ClipX2.TextEngine.Export
         private static bool IsHeadingNamed(RtfStyle s, int level) =>
             s.Name != null && string.Equals(s.Name.Trim(), "heading " + level, StringComparison.OrdinalIgnoreCase);
 
-        private static bool Better(RtfStyle a, RtfStyle b, RtfStyleSheet sheet)
+        /// <param name="inTable">In a table cell, or outside, for a paragraph: a style the source used there comes first (Table Contents in a cell); null for a character style.</param>
+        private static bool Better(RtfStyle a, RtfStyle b, RtfStyleSheet sheet, bool? inTable = null)
         {
+            if (inTable.HasValue)
+            {
+                int here = sheet.UsageOf(a.Name, inTable.Value), other = sheet.UsageOf(b.Name, inTable.Value);
+                if (here != other) return here > other;
+            }
             int ua = sheet.UsageOf(a.Name), ub = sheet.UsageOf(b.Name);
             if (ua != ub) return ua > ub;
             int pa = Array.IndexOf(Preferred, a.Name), pb = Array.IndexOf(Preferred, b.Name);
@@ -67,13 +80,13 @@ namespace ClipX2.TextEngine.Export
             return a.Number < b.Number;
         }
 
-        private static float Distance(FormattedParagraph p, FormattedRun main, RtfStyle s, RtfStyleSheet sheet)
+        private static float Distance(FormattedParagraph p, FormattedRun main, RtfStyle s, RtfStyleSheet sheet, bool levelKnown = true)
         {
             RtfParaFormat para = s.ResolvedPara;
             RtfCharFormat ch = s.ResolvedChar;
             float d = 0;
             if ((int)p.Alignment != (para.Alignment ?? 0)) d += 3;
-            if (p.HeadingLevel != s.HeadingLevel) d += 4;
+            if (levelKnown && p.HeadingLevel != s.HeadingLevel) d += 4;
             if (p.ListKind == ListKind.None)
             {
                 if (!Near(p.FirstLineIndent, para.FirstLineIndent ?? 0)) d += 2;

@@ -563,7 +563,13 @@ Dictionaries\th_en_US_v2.dat/.idx: LibreOffice's English thesaurus (MyThes forma
 - [x] In a table, Tab always goes to the next cell, as in a word processor (at the start of the first cell it indented)
 - [ ] Legal numbering (1.1.) in a table cell does nothing, though the status bar says "Numbered": it types a tab, which isn't allowed in a cell
 - [ ] A heading in a table cell gets its look, but the editor doesn't keep its level there, so Done doesn't pass it on as a heading
-- [ ] Next (Andrew): keep paragraph styles (Table Heading and so on) in text with tables, as in the rest: tables in ClipX's own RTF reader
-- [ ] Usage upload: ClipX's first try (21 Dec, 13:43) was answered 500 by usage.php. The batch is kept and sent again at each start. To look at on the server (config.php, the database, or the PHP itself: it was never run before it was uploaded)
-- [ ] Cells merged downwards aren't merged in the HTML (they come as separate, empty cells); border colours and cell shading aren't in it
+- [x] Paragraph and character styles kept in text with tables (23 Dec), as in the rest: ClipX's own RTF reader reads tables (RtfReader), the editor is given them as real tables with each cell's formatting (RichEditWriter.WriteWithTables), and Done names the styles again, in Writer's and Word's RTF and in the HTML. This replaces the stop-gap; only a table inside another table's cell still goes to the editor's own reader, with the note about style names
+- [x] Border colours and cell shading kept, in the HTML too; cells merged downwards are merged in the HTML (rowspan)
+- [x] Where two styles look alike, one the source used in table cells wins in a cell (Table Contents, not Default)
+- [x] Sorting or nudging rows of a table with cells merged downwards tangled it: now refused, with a message
+- [x] Clear formatting (back to the paragraph's style) and the bullets of deeper levels work on the right paragraphs with a table
+- [x] Checked in LibreOffice and Word (hidden): every cell's style right in both, with no direct formatting in Writer (from Word's RTF, only line spacing, and zero indents on Default); 300 rows load in 0.6 s. Text without tables: Done's formats the same as before, byte for byte
+- [ ] Floating pictures in text with tables are ignored again (counted in the status bar), as in other text from Writer
+- [x] Usage upload: the first try (21 Dec) was answered 500, as the database wasn't set up yet. Set up and tested by Andrew (23 Dec); the batch waiting is sent at the next start
+- [x] First real upload done (Andrew, 23 Dec), but ClipX seemed blocked for several seconds. Not reproduced: a 3 s upload to a stand-in server caused no pause. The sending is now wholly on another thread all the same, and the status bar says "Usage statistics being uploaded…", then "Usage statistics uploaded. Thank you" until the next key or click
 - [ ] .odt and .docx later
